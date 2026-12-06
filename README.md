@@ -1,8 +1,8 @@
 # Cobblemon Genetics
 
-Real Mendelian genetics for Cobblemon breeding, for Fabric 1.21.1. Every Pokémon carries two copies of each gene,
-one from each parent, and every egg gets one of each parent's two copies at random. Rare colors can hide for
-generations in carriers and then suddenly appear. Partially based on the rules of
+Have you ever felt that your Pokemon just aren't...unique enough? Do you love genetics? Want to spice up your breeding practices in the game? This mod may be for you! Cobblemon Genetics adds mendelian genetics to the game.
+_Note: This mod is in **early development**, please report any issues to the Github page [here](https://github.com/carisoul/Cobblemon-Genetics/issues)._
+Partially based on the rules of
 [Pokémon Emerald: Real Genetics](https://github.com/IvanKuria/pokeemerald-real-genetics) by Ivan Kuria.
 
 **Requires:** Cobblemon 1.8.4+, [Cobbreeding](https://modrinth.com/mod/cobbreeding) 2.4.x, Fabric API and
@@ -14,6 +14,7 @@ Install on **both server and client**. Works with species added by AllTheMons an
 ### Coat color
 
 Five recessive melanin genes, as in real animals:
+![](https://media.forgecdn.net/attachments/description/1855572/description_b99d4950-4fbd-410e-b6af-1acef048edf5.png)
 
 | Gene | Two copies give | Notes |
 | --- | --- | --- |
@@ -22,34 +23,32 @@ Five recessive melanin genes, as in real animals:
 | Yellow (intensity) | Cream to gold | Only shows on red. Common as a hidden copy. |
 | Brown (TYRP1) | Chocolate | Hides black. |
 | Black (ASIP) | Black with a cool blue sheen | Stripes and spots fade into the black. |
-
-Albino, red, brown and black are each about 1 in 20,000 in the wild. Colorful Pokémon keep some of their color on
-the new coats: accent parts (Tentacruel's orbs, gems) get a new color per coat, and plant parts (Bulbasaur's bulb,
-Leafeon's leaves) shift a little. Black and brown coats **sunbleach**: a Pokémon left out in the open sun slowly fades
-to a warm brown-black, and darkens again in its ball.
+Albino, red, brown and black are each about 1 in 20,000 in the wild. Colorful Pokémon keep some of their color on the new coats: accent parts (Tentacruel's orbs, gems) get a new color per coat, and plant parts (Bulbasaur's bulb, Leafeon's leaves) shift a little. Black and brown coats **sunbleach**: a Pokémon left out in the open sun slowly fades to a warm brown-black, and darkens again in its ball.
 
 ### Patterns and color
 
-- **Piebald** (KIT, semi-dominant): one copy gives a few white patches, two give mostly white. The patches are laid
-  out on the 3D model and are different on every Pokémon.
+- **Piebald** (KIT, semi-dominant): one copy gives a few white patches, two give mostly white. The patches are laid out on the 3D model and are different on every Pokémon.
 - **White amount:** four additive genes whiten a Pokémon's pale areas, 0 to 8 steps.
+- **Blue eyes:** recessive, on any coat.
+![](https://media.forgecdn.net/attachments/description/1855572/description_c74c5d41-a6b3-4c8b-a24b-f9e07fc2d687.png)
 - **Color genes:** twelve copies that hold real colors. Every wild Pokémon is visibly a little off its species' color, and a
   few carry far-off copies. Breed the reddest Eevees together and the line gets redder; cross in a Rattata and Eevee
   babies can come out purple. Copies mutate rarely.
+![](https://media.forgecdn.net/attachments/description/1855572/description_260993ce-03b5-40ea-8e5f-4ac7217e22ab.png)
 - **Hue drift:** two rare recessives turn a blue, green or purple Pokémon's body 60° around the color wheel: indigo
   drift (green to blue, blue to purple) and verdant drift (purple to blue, blue to teal).
-- **Blue eyes:** recessive, on any coat.
+![](https://media.forgecdn.net/attachments/description/1855572/description_cd2e2066-6470-47ff-9f60-6c50fcdbfbcd.png)
 - Furfrou keeps its dyed trims on every coat.
 
 ### Breeding
 
 - **Shiny is a gene.** Recessive. Wild shinies keep Cobblemon's normal rate, but carriers pass it on: two shiny
-  parents always have shiny babies.
+  parents always have shiny babies which can work in combination with other genes.
 - **IVs from genes** (config): each stat comes from ten gene copies, so IVs take 11 values (0, 3, 6 … 31). High-IV
   parents give high-IV eggs, and lines improve over generations.
 - **Either parent's species:** the baby is the mother's or the father's species, 50/50 (config).
 - **Ditto makes clones** (config): a Ditto egg is a genetic copy of its other parent.
-- **Lethal genes** (config, off by default): eggs with two copies of the same broken gene never hatch, so
+- **Inbreeding penalty** (config, off by default): eggs with two copies of the same broken gene never hatch, so
   inbreeding has a cost.
 
 ### Tools
@@ -88,8 +87,7 @@ Put `Cobblemon-fabric-1.8.4+1.21.1.jar` and `Cobbreeding-fabric-2.4.1.jar` in `.
   [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
 - Breeding: Cobbreeding by Ludichat and Fuzuki (not included, required).
 
-Licensed under the [Apache License 2.0](LICENSE). Forks are welcome under that license, but must use a
-different name and mod ID. Only download from the official pages linked here; any other upload isn't from me.
+Licensed under the [Apache License 2.0](LICENSE). 
 
 ## AI disclosure
 
