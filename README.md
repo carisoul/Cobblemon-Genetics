@@ -33,7 +33,7 @@ to a warm brown-black, and darkens again in its ball.
 - **Piebald** (KIT, semi-dominant): one copy gives a few white patches, two give mostly white. The patches are laid
   out on the 3D model and are different on every Pokémon.
 - **White amount:** four additive genes whiten a Pokémon's pale areas, 0 to 8 steps.
-- **Color genes:** twelve copies that hold real colors. Wild Pokémon vary a little around their species' color and a
+- **Color genes:** twelve copies that hold real colors. Every wild Pokémon is visibly a little off its species' color, and a
   few carry far-off copies. Breed the reddest Eevees together and the line gets redder; cross in a Rattata and Eevee
   babies can come out purple. Copies mutate rarely.
 - **Hue drift:** two rare recessives turn a blue, green or purple Pokémon's body 60° around the color wheel: indigo

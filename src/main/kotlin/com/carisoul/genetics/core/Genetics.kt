@@ -20,7 +20,13 @@ data class GeneticsRules(
     val piebaldAlleleFrequency: Double = 0.005,
     /** "More white" allele frequency at each of the white-amount loci. */
     val whiteAlleleFrequency: Double = 0.08,
-    /** Standard deviation, in degrees, of how far a wild colour copy sits from its species' natural colour. */
+    /**
+     * Standard deviation, in degrees, of a wild Pokémon's own colour offset from its species' natural colour, shared by
+     * all its copies (as if each came from its own local population). This is what makes wild Pokémon visibly differ:
+     * independent copies would average out.
+     */
+    val wildIndividualColourSpread: Double = 15.0,
+    /** Standard deviation, in degrees, of how far each wild colour copy sits from that Pokémon's own offset. */
     val wildColourSpread: Double = 6.0,
     /** Chance that a wild colour copy is far off (anywhere on the colour wheel). */
     val wildFarColourChance: Double = 0.01,
@@ -59,7 +65,8 @@ object Genetics {
         g.kit = diploid(rules.piebaldAlleleFrequency, random)
         g.blue = diploid(rules.blueEyeAlleleFrequency, random)
         for (locus in 0 until Genome.WHITE_LOCI) g.white[locus] = diploid(rules.whiteAlleleFrequency, random)
-        for (i in 0 until Genome.COLOUR_COPIES) g.colour[i] = wildColour(species, rules, random)
+        val offset = random.nextGaussian() * rules.wildIndividualColourSpread
+        for (i in 0 until Genome.COLOUR_COPIES) g.colour[i] = wildColour(species, offset, rules, random)
         val load = poisson(rules.lethalLoad, random)
         repeat(load) { g.lethal.add(random.nextInt(rules.lethalLoci) + 1) }
         return g
@@ -238,9 +245,9 @@ object Genetics {
         return out
     }
 
-    private fun wildColour(species: String, rules: GeneticsRules, random: RandomGenerator): ColourAllele {
+    private fun wildColour(species: String, offset: Double, rules: GeneticsRules, random: RandomGenerator): ColourAllele {
         val delta = if (random.nextDouble() < rules.wildFarColourChance) random.nextInt(360) - 180
-        else (random.nextGaussian() * rules.wildColourSpread).roundToInt()
+        else (offset + random.nextGaussian() * rules.wildColourSpread).roundToInt()
         return ColourAllele(species, ColourAllele.wrap(delta))
     }
 

@@ -5,7 +5,7 @@
   "sortnum": 2,
   "pages": [
     { "type": "patchouli:text", "text": "Six color genes, two copies each, carry an actual color: the natural color of the species they came from, turned a little around the color wheel. A Pokémon's color is the average of its twelve copies." },
-    { "type": "patchouli:text", "text": "Wild Pokémon vary a little from their species' color, and about 1 in 100 copies is far off. Breed the reddest Eevee together, generation after generation, and the line drifts redder." },
+    { "type": "patchouli:text", "text": "Every wild Pokémon's color is a little off its species' color: some redder, some more golden. About 1 in 100 copies is far off. Breed the reddest Eevee together, generation after generation, and the line drifts redder." },
     { "type": "patchouli:text", "text": "Color crosses species: a purple Rattata can pass its purple to an Eevee egg. Each copy also has a small chance of mutating to a new color in every egg.$(br2)The Genes tab shows each copy as a color swatch once the Pokémon is tested." }
   ]
 }

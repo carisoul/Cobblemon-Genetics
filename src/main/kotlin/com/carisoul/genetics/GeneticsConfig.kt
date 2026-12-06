@@ -26,6 +26,9 @@ class GeneticsConfig {
     var modifierAlleleFrequency = 0.3
     var piebaldAlleleFrequency = 0.005
     var whiteAlleleFrequency = 0.08
+    /** How far each wild Pokémon's colour sits from its species' colour (standard deviation, degrees; shared by its copies). */
+    var wildIndividualColourSpreadDegrees = 15.0
+    /** How far each of its colour copies sits from that (standard deviation, degrees). */
     var wildColourSpreadDegrees = 6.0
     var wildFarColourChance = 0.01
     var colourMutationChance = 0.002
@@ -120,6 +123,7 @@ class GeneticsConfig {
         modifierAlleleFrequency = modifierAlleleFrequency,
         piebaldAlleleFrequency = piebaldAlleleFrequency,
         whiteAlleleFrequency = whiteAlleleFrequency,
+        wildIndividualColourSpread = wildIndividualColourSpreadDegrees,
         wildColourSpread = wildColourSpreadDegrees,
         wildFarColourChance = wildFarColourChance,
         colourMutationChance = colourMutationChance,
