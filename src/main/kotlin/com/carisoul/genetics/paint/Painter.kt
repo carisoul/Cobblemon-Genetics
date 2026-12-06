@@ -203,10 +203,17 @@ object Painter {
             for (i in out.indices) out[i] = shiftColour(out[i], shift)
         }
         // 2. White-amount genes: pale areas spread and turn white.
-        if (look.white > 0) whiten(out, look.white)
+        // Which pixels are pale is judged on the species' own colours; on a coat colour the lightening is applied after
+        // the coat is painted, so the coat covers the whole body first (otherwise pale fur the white genes had touched
+        // kept the species' colour: a brown Jigglypuff with pink blotches).
+        val whiteness = if (look.white > 0) whiteness(out, look.white) else null
+        if (whiteness != null && look.coat == CoatPhenotype.NORMAL) applyWhite(out, whiteness)
         val regions by lazy { Regions.of(src, width, height, if (layer) null else geometry, glow) }
         // 3. Coat colour.
-        if (look.coat != CoatPhenotype.NORMAL) coat(out, src, look.coat, regions, look.sun.coerceIn(0, 4) / 4.0, look.albinoKeepsYellow, look.whiteIsCoat && look.coat != CoatPhenotype.ALBINO, look.keepsDye, look.liverNose)
+        if (look.coat != CoatPhenotype.NORMAL) {
+            coat(out, src, look.coat, regions, look.sun.coerceIn(0, 4) / 4.0, look.albinoKeepsYellow, look.whiteIsCoat && look.coat != CoatPhenotype.ALBINO, look.keepsDye, look.liverNose)
+            if (whiteness != null) applyWhite(out, whiteness)
+        }
         // 3b. Hue drift: a blue, green or purple species' main colour turns 60 degrees, its plant parts a little (accents
         // and other colours stay).
         else if (look.hueDrift != 0 && !look.keepsDye && !layer && geometry != null && regions.cool) {
@@ -331,12 +338,15 @@ object Painter {
     private const val SHADE_DARKEN = 0.07       // per step: this much darker
     private const val SHADE_PALER = 0.04
     private const val SHADE_RICHER = 0.03
-    private const val WHITENED_MIN = 10        // the white genes lightened a pixel at least this much: it is white fur
     private const val SHADE_HUE = 7             // per step, on warm fur (1536 scale)
 
-    private fun whiten(px: IntArray, level: Int) {
+    /** How much the white genes lighten each pixel (0 = not at all) and towards which white, from its own colour. */
+    private class Whiteness(val t: DoubleArray, val target: IntArray)
+
+    private fun whiteness(px: IntArray, level: Int): Whiteness {
         val threshold = 200 - level * 12           // more white genes = more of the body counts as "pale"
         val strength = 0.35 + level * 0.08
+        val out = Whiteness(DoubleArray(px.size), IntArray(px.size))
         for (i in px.indices) {
             val p = px[i]; val alpha = p ushr 24
             if (alpha == 0) continue
@@ -344,7 +354,20 @@ object Painter {
             val y = luma(r, g, b)
             if (y < threshold) continue
             val t = (strength * ((y - threshold).toDouble() / (255 - threshold).coerceAtLeast(1)).coerceIn(0.3, 1.0)).coerceAtMost(1.0)
-            val target = 235 + (y - 200) / 8
+            out.t[i] = t
+            out.target[i] = 235 + (y - 200) / 8
+        }
+        return out
+    }
+
+    /** The white genes: pale areas spread and turn white. */
+    private fun applyWhite(px: IntArray, w: Whiteness) {
+        for (i in px.indices) {
+            val t = w.t[i]; if (t <= 0.0) continue
+            val p = px[i]; val alpha = p ushr 24
+            if (alpha == 0) continue
+            val r = (p shr 16) and 255; val g = (p shr 8) and 255; val b = p and 255
+            val target = w.target[i]
             px[i] = argb(alpha, intArrayOf(lerp(r, target, t), lerp(g, target, t), lerp(b, target - 4, t)))
         }
     }
@@ -362,11 +385,9 @@ object Painter {
                 val o = src[i]; val orr = (o shr 16) and 255; val og = (o shr 8) and 255; val ob = o and 255
                 base = if (max3(orr, og, ob) - min3(orr, og, ob) >= DYE_CHROMA && luma(orr, og, ob) >= DYE_MIN_Y) KIND_KEEP else KIND_PIGMENT
             }
-            // Turned white by the white genes: only when they really lightened it. A pastel body (Espeon's lilac) that
-            // they barely touched is still coat, so a brown Espeon doesn't keep lilac blotches.
-            val o = src[i]
-            val lifted = luma(r, g, b) - luma((o shr 16) and 255, (o shr 8) and 255, o and 255) >= WHITENED_MIN
-            val white = base == KIND_WHITE || (p != o && lifted && kind(luma(r, g, b), max3(r, g, b) - min3(r, g, b)) == KIND_WHITE)
+            // Earlier changes (a colour shift lightening a gold Eevee) don't make fur white: it is still coat. The white
+            // genes come after the coat (see paint).
+            val white = base == KIND_WHITE
             if (whiteIsCoat && (white || base == KIND_WHITE) && base != KIND_EYE && base != KIND_KEEP) return KIND_PIGMENT
             return if (white) KIND_WHITE else base
         }

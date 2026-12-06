@@ -32,6 +32,9 @@ class ModelViewTest {
         "red liver" to Look(CoatPhenotype.RED, whiteIsCoat = config.whiteIsCoat(s), liverNose = true),
         "piebald" to Look(piebald = 1, piebaldSeed = 7),
         "brown piebald" to Look(CoatPhenotype.BROWN, piebald = 1, piebaldSeed = 7, white = 2, shade = -1, blueEyes = true, whiteIsCoat = config.whiteIsCoat(s)),
+        "white 8" to Look(white = 8),
+        "brown, white 8" to Look(CoatPhenotype.BROWN, white = 8, whiteIsCoat = config.whiteIsCoat(s)),
+        "black, white 5" to Look(CoatPhenotype.BLACK, white = 5, whiteIsCoat = config.whiteIsCoat(s)),
         "indigo drift" to Look(hueDrift = 1),
         "verdant drift" to Look(hueDrift = -1),
     )
