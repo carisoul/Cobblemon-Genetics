@@ -128,11 +128,15 @@ class ShowcaseTest {
                 listOf(null to drift("squirtle", "Squirtle") + drift("ekans", "Ekans"),
                     null to drift("treecko", "Treecko") + drift("zubat", "Zubat")))
 
-            val shifts = listOf(-50.0 to "−50°", -25.0 to "−25°", 0.0 to "Species color", 25.0 to "+25°", 50.0 to "+50°")
-            page("5_color_genes.png", "Color genes", "Breed the reddest together and the line gets redder, generation after generation",
+            // Shifts as the client works them out: from the species' natural colour (warm species follow the pigment path).
+            fun natural(s: String) = Painter.naturalColour(load(s)!!.src)
+            fun shiftOf(s: String, deltas: List<Int>) = natural(s).let { own -> ColourShift.of(own, deltas.map { own to it }).quantized() }
+            val shifts = listOf(-50 to "−50°", -25 to "−25°", 0 to "Species color", 25 to "+25°", 50 to "+50°")
+            page("5_color_genes.png", "Color and shade genes", "Breed the reddest together and the line gets redder, generation after generation",
                 listOf("eevee" to "Eevee", "rattata" to "Rattata").map { (s, n) ->
-                    n to shifts.map { (d, l) -> Cell(s, l, if (d == 0.0) Look() else Look(shift = ColourShift(d, 1.0))) }
-                })
+                    n to shifts.map { (d, l) -> Cell(s, l, if (d == 0) Look() else Look(shift = shiftOf(s, List(12) { d }))) }
+                } + listOf("Shade" to listOf(-4 to "Darkest", -2 to "Darker", 0 to "Species shade", 2 to "Lighter", 4 to "Lightest")
+                    .map { (d, l) -> Cell("eevee", l, Look(shade = d)) }))
 
             page("6_sunbleach.png", "Sunbleach", "Black and brown coats fade in the sun, and darken again in the ball",
                 listOf("eevee" to "Eevee", "growlithe" to "Growlithe").map { (s, n) ->
@@ -143,12 +147,12 @@ class ShowcaseTest {
             // Wild Pokémon as the game rolls them: colour copies from Genetics.wild, averaged like the client does.
             val rules = config.rules()
             val random = java.util.SplittableRandom(2026)
-            val own = com.carisoul.genetics.paint.NaturalColour(30.0, 80.0)   // only the offsets matter here
             fun wildCell(s: String): Cell {
                 val g = com.carisoul.genetics.core.Genetics.wild(s, false, 0.0, rules, random)
-                val shift = ColourShift.of(own, g.colour.map { own to it.delta }).quantized()
-                val label = "%+d°".format(shift.hueDegrees.toInt()).replace("-", "−")
-                return Cell(s, label, Look(shift = shift))
+                val shift = shiftOf(s, g.colour.map { it.delta })
+                val shade = com.carisoul.genetics.core.Genetics.shade(g)
+                val label = ("%+d°".format(shift.hueDegrees.toInt()) + if (shade != 0) ", shade %+d".format(shade) else "").replace("-", "−")
+                return Cell(s, label, Look(shift = shift, shade = shade))
             }
             page("7_wild.png", "Every wild Pokémon is a little different", "Six random wild Pokémon of each species, straight from the spawn rules",
                 listOf("eevee" to "Eevee", "vulpix" to "Vulpix").map { (s, n) -> n to List(6) { wildCell(s) } })

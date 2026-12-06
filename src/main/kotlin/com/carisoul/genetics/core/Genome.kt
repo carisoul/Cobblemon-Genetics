@@ -31,10 +31,15 @@ class Genome(
     var deadLocus: Int = 0,
     /** Blue eyes (like OCA2/HERC2): recessive, two copies = blue eyes on any coat, albinos included. */
     var blue: Int = 0,
+    /**
+     * Shade loci, additive: each "light" copy lightens the fur a step, each missing one darkens it. Four loci, so
+     * 0..8 light copies; 4 (one per locus, the default) is the species' own shade.
+     */
+    val shade: IntArray = IntArray(SHADE_LOCI) { 1 },
 ) {
     fun copy(): Genome = Genome(
         Array(NUM_STATS) { iv[it].copyOf() }, coat.copyOf(), shiny, kit, white.copyOf(), colour.copyOf(),
-        lethal.toSortedSet(), deadLocus, blue,
+        lethal.toSortedSet(), deadLocus, blue, shade.copyOf(),
     )
 
     override fun equals(other: Any?): Boolean = other is Genome && Genetics.encode(this) == Genetics.encode(other)
@@ -47,6 +52,7 @@ class Genome(
         const val IV_COPIES = IV_LOCI * 2
         const val COAT_LOCI = 7
         const val WHITE_LOCI = 4
+        const val SHADE_LOCI = 4
         const val COLOUR_LOCI = 6
         const val COLOUR_COPIES = COLOUR_LOCI * 2
         const val ENCODING_VERSION = 1

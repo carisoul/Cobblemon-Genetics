@@ -22,6 +22,8 @@ object PokemonGenes {
     const val COAT_ASPECT = "cg_coat_"
     const val PIEBALD_ASPECT = "cg_pie_"
     const val WHITE_ASPECT = "cg_white_"
+    /** The shade genes, -4 (darkest) to +4 (lightest), when not 0: cg_shade_2, cg_shade_-1. */
+    const val SHADE_ASPECT = "cg_shade_"
     const val COLOUR_ASPECT = "cg_col"
     /** An albino that keeps its yellow, orange and red (reptiles, amphibians, fish, birds, insects). */
     const val ALBINO_KEEPS_YELLOW_ASPECT = "cg_albino_yellow"
@@ -141,6 +143,9 @@ object PokemonGenes {
         if (pie > 0) out += "$PIEBALD_ASPECT${pie}_${(pokemon.uuid.mostSignificantBits ushr 40).toString(16)}"
         val white = Genetics.whiteLevel(genome)
         if (white > 0) out += WHITE_ASPECT + white
+        // An albino has no pigment to lighten or darken.
+        val shade = Genetics.shade(genome)
+        if (shade != 0 && coat != CoatPhenotype.ALBINO) out += SHADE_ASPECT + shade
         // Colour copies only need sending when the Pokémon doesn't look like its own species.
         val plain = genome.colour.all { it.origin == species && kotlin.math.abs(it.delta) <= 2 }
         if (!plain) genome.colour.forEachIndexed { i, a -> out += "$COLOUR_ASPECT${i}_${a.delta}_${a.origin}" }

@@ -47,6 +47,8 @@ class GeneticsConfig {
      * body colour 60 degrees: indigo green to blue, blue to purple, purple to magenta; verdant the other way.
      */
     var hueDriftAlleleFrequency = 0.1
+    /** "Light" allele frequency at each of the four shade loci (0.5 = wild Pokémon mostly near their species' shade). */
+    var shadeAlleleFrequency = 0.5
 
     /**
      * Albinos of these egg groups keep their yellow, orange and red (only melanin goes), like albino reptiles,
@@ -146,6 +148,7 @@ class GeneticsConfig {
         lethalLoad = brokenGeneLoad,
         blueEyeAlleleFrequency = blueEyeAlleleFrequency,
         hueDriftAlleleFrequency = hueDriftAlleleFrequency,
+        shadeAlleleFrequency = shadeAlleleFrequency,
     )
 
     fun expressesColour(speciesId: String): Boolean {

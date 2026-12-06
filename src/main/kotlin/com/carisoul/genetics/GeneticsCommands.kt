@@ -64,6 +64,13 @@ object GeneticsCommands {
                             var left = IntegerArgumentType.getInteger(it, "level")
                             for (i in g.white.indices) { val c = minOf(2, left); g.white[i] = (1 shl c) - 1; left -= c }
                         } })))
+                .then(literal("shade").then(argument("slot", IntegerArgumentType.integer(1, 6))
+                    .then(argument("level", IntegerArgumentType.integer(-4, 4))
+                        .executes { edit(it) { g ->
+                            // Light copies = level + 4, spread over the loci as evenly as possible.
+                            var left = IntegerArgumentType.getInteger(it, "level") + Genome.SHADE_LOCI
+                            for (i in g.shade.indices) { val c = minOf(2, (left + (g.shade.size - i) - 1) / (g.shade.size - i)); g.shade[i] = (1 shl c) - 1; left -= c }
+                        } })))
                 .then(literal("color").then(argument("slot", IntegerArgumentType.integer(1, 6))
                     .then(argument("degrees", IntegerArgumentType.integer(-180, 180))
                         .executes { ctx -> edit(ctx) { g, p ->
@@ -116,7 +123,7 @@ object GeneticsCommands {
         val lines = listOf(
             "${pokemon.species.name}: ${describe(pokemon, g)}",
             "coat loci " + Coat.NAMES.indices.joinToString(" ") { "${Coat.NAMES[it]}=${copiesText(g.coat[it])}" },
-            "shiny ${copiesText(g.shiny)}, piebald ${copiesText(g.kit)}, blue eyes ${copiesText(g.blue)}, white level ${Genetics.whiteLevel(g)}",
+            "shiny ${copiesText(g.shiny)}, piebald ${copiesText(g.kit)}, blue eyes ${copiesText(g.blue)}, white level ${Genetics.whiteLevel(g)}, shade ${shadeText(Genetics.shade(g))}",
             "IVs " + Genetics.ivs(g).joinToString("/"),
             "color " + g.colour.joinToString(" ") { "${it.origin.substringAfter(':')}${if (it.delta >= 0) "+" else ""}${it.delta}" },
             "lethal carried ${g.lethal.size}${if (g.deadLocus != 0) " (DEAD at ${g.deadLocus})" else ""}, swabbed ${PokemonGenes.isSwabbed(pokemon)}",
@@ -141,10 +148,18 @@ object GeneticsCommands {
         if (Genetics.whiteLevel(g) > 0) parts += "white ${Genetics.whiteLevel(g)}"
         if (Genetics.blueEyes(g)) parts += "blue eyes"
         if (Genetics.liverNose(g)) parts += "liver nose"
+        if (Genetics.shade(g) != 0 && Genetics.coat(g) != CoatPhenotype.ALBINO) parts += "shade ${shadeText(Genetics.shade(g))}"
         when (Genetics.hueDrift(g)) { 1 -> parts += "indigo drift"; -1 -> parts += "verdant drift" }
         if (Genetics.isShiny(g)) parts += "shiny"
         if (!PokemonGenes.expressesColour(pokemon)) parts += "(color genes not shown: this species can't breed)"
         return parts.joinToString(", ")
+    }
+
+    /** -4..+4 as "+2 (lighter)", "-1 (darker)" or "0". */
+    fun shadeText(shade: Int) = when {
+        shade > 0 -> "+$shade (lighter)"
+        shade < 0 -> "$shade (darker)"
+        else -> "0"
     }
 
     private fun copiesText(alleles: Int) = when (alleles) { 0 -> "0"; 3 -> "2"; else -> "1" }

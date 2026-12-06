@@ -75,9 +75,27 @@ class GeneticsTest {
         assertTrue(abs(wildBlue.toDouble() / n - 0.01) < 0.003, "wild blue-eyed fraction ${wildBlue.toDouble() / n}")
         // A genome saved before the gene existed (no 10th field) loads with no copies.
         val g = wild(r).also { it.blue = 3 }
-        val old = Genetics.encode(g).substringBeforeLast(';')
+        val old = Genetics.encode(g).substringBeforeLast(';').substringBeforeLast(';')
         assertEquals(0, Genetics.decode(old)!!.blue)
         assertEquals(3, Genetics.decode(Genetics.encode(g))!!.blue)
+    }
+
+    @Test
+    fun shadeIsAdditiveAndOldSavesKeepTheirShade() {
+        val r = SplittableRandom(15)
+        // Wild: centred on the species' shade, mostly within two steps.
+        val shades = List(20000) { Genetics.shade(wild(r)) }
+        assertTrue(abs(shades.average()) < 0.05, "mean wild shade ${shades.average()}")
+        assertTrue(shades.count { abs(it) <= 2 } > 0.85 * shades.size)
+        // Two lightest parents breed true; lightest x darkest gives the middle.
+        val light = wild(r).also { it.shade.fill(3) }
+        val dark = wild(r).also { it.shade.fill(0) }
+        assertEquals(4, Genetics.shade(Genetics.inherit(light, light.copy(), rules, r)))
+        assertEquals(0, Genetics.shade(Genetics.inherit(light, dark, rules, r)))
+        // Saved before the shade genes (no 11th field): the species' own shade.
+        val old = Genetics.encode(light).substringBeforeLast(';')
+        assertEquals(0, Genetics.shade(Genetics.decode(old)!!))
+        assertEquals(4, Genetics.shade(Genetics.decode(Genetics.encode(light))!!))
     }
 
     @Test

@@ -46,8 +46,10 @@ data class Look(
     val keepsDye: Boolean = false,
     /** A red or yellow coat over two brown copies: the nose is liver brown instead of dark. */
     val liverNose: Boolean = false,
+    /** The shade genes: -4 (darkest) .. +4 (lightest), 0 = the species' own shade. */
+    val shade: Int = 0,
 ) {
-    val isPlain get() = coat == CoatPhenotype.NORMAL && piebald == 0 && white == 0 && !blueEyes && hueDrift == 0 && (shift == null || shift.isNone)
+    val isPlain get() = coat == CoatPhenotype.NORMAL && piebald == 0 && white == 0 && !blueEyes && hueDrift == 0 && shade == 0 && (shift == null || shift.isNone)
 }
 
 /** A species' natural body colour: a hue (degrees) and how colourful it is (chroma 0..255). */
@@ -57,7 +59,15 @@ data class NaturalColour(val hue: Double, val chroma: Double) {
 }
 
 /** Turn every colour by [hueDegrees] and scale its colourfulness by [chromaScale]. */
-data class ColourShift(val hueDegrees: Double, val chromaScale: Double, val tintHue: Double = 0.0, val tintChroma: Double = 0.0) {
+data class ColourShift(
+    val hueDegrees: Double, val chromaScale: Double, val tintHue: Double = 0.0, val tintChroma: Double = 0.0,
+    /**
+     * A warm (red, orange, brown, yellow) species: its fur colour is pigment, which only varies along one path, from
+     * pale cream through gold and orange to deep red-brown. The shift moves along that path instead of round the
+     * colour wheel: towards yellow is lighter and paler, towards red darker and richer.
+     */
+    val pigment: Boolean = false,
+) {
     val isNone get() = kotlin.math.abs(hueDegrees) < 2.0 && kotlin.math.abs(chromaScale - 1.0) < 0.05 && tintChroma < 1.0
 
     /**
@@ -65,7 +75,7 @@ data class ColourShift(val hueDegrees: Double, val chromaScale: Double, val tint
      * one painted texture instead of each getting its own.
      */
     fun quantized() = ColourShift(
-        step(hueDegrees, HUE_STEP), step(chromaScale, CHROMA_STEP), step(tintHue, TINT_HUE_STEP), step(tintChroma, TINT_CHROMA_STEP),
+        step(hueDegrees, HUE_STEP), step(chromaScale, CHROMA_STEP), step(tintHue, TINT_HUE_STEP), step(tintChroma, TINT_CHROMA_STEP), pigment,
     )
 
     companion object {
@@ -73,6 +83,9 @@ data class ColourShift(val hueDegrees: Double, val chromaScale: Double, val tint
         const val CHROMA_STEP = 0.05
         const val TINT_HUE_STEP = 6.0
         const val TINT_CHROMA_STEP = 3.0
+        /** Species whose natural colour is in this hue range (degrees: red 0, yellow 60) are pigment-coloured. */
+        const val WARM_LO = -15.0
+        const val WARM_HI = 65.0
         private fun step(v: Double, s: Double) = Math.round(v / s) * s
 
         /**
@@ -97,7 +110,7 @@ data class ColourShift(val hueDegrees: Double, val chromaScale: Double, val tint
             var dh = hue - own.hue
             while (dh > 180) dh -= 360
             while (dh < -180) dh += 360
-            return ColourShift(dh, (chroma / own.chroma).coerceIn(0.25, 1.8))
+            return ColourShift(dh, (chroma / own.chroma).coerceIn(0.25, 1.8), pigment = own.hue in WARM_LO..WARM_HI)
         }
     }
 }
@@ -207,6 +220,8 @@ object Painter {
                 out[i] = argb(p ushr 24, rgb)
             }
         }
+        // 3c. Shade genes: the fur (not white, eyes, outlines or parts that aren't fur) a step lighter or darker each.
+        if (look.shade != 0 && look.coat != CoatPhenotype.ALBINO) shade(out, regions, look.shade.coerceIn(-4, 4))
         // 4. Piebald patches, laid out on the 3D body.
         if (!layer && look.piebald > 0 && geometry != null) piebald(out, src, regions, width, height, geometry, look.piebald, look.piebaldSeed)
         // 5. Eyes: the blue-eye gene makes them blue on any coat; otherwise albino eyes are red, or pale blue for cats
@@ -254,13 +269,69 @@ object Painter {
         if (s.tintChroma >= 1.0) {
             if (y >= WHITE_Y && c < WHITE_CHROMA / 2) return p
             fromLumaHueChroma(y, (s.tintHue * 1536 / 360).roundToInt(), (c + s.tintChroma).roundToInt(), out)
-        } else {
-            if (c < 10) return p
-            val h = hue(r, g, b) + (s.hueDegrees * 1536 / 360).roundToInt()
-            fromLumaHueChroma(y, h, (c * s.chromaScale).roundToInt(), out)
+            return argb(alpha, out)
         }
+        if (c < 10) return p
+        val h = hue(r, g, b)
+        fromLumaHueChroma(y, h + (s.hueDegrees * 1536 / 360).roundToInt(), (c * s.chromaScale).roundToInt(), out)
+        if (s.pigment) {
+            // Warm pixels move along the pigment path; other colours on a warm species (gems, markings) turn as usual.
+            val w = warmHueWeight(h)
+            if (w > 0.0) {
+                val k = (s.hueDegrees / PIGMENT_RANGE).coerceIn(-1.0, 1.0)
+                val hs = if (h > 768) h - 1536 else h
+                var nh = hs + (s.hueDegrees * PIGMENT_HUE * 1536 / 360).roundToInt()
+                // Stay between deep red and gold (a pixel already past the end isn't pulled back).
+                nh = if (k > 0) minOf(nh, maxOf(hs, PIGMENT_HUE_HI)) else maxOf(nh, minOf(hs, PIGMENT_HUE_LO))
+                val ny = if (k > 0) y + (255 - y) * PIGMENT_LIGHTEN * k else y * (1 + PIGMENT_DARKEN * k)
+                val nc = c * s.chromaScale * (if (k > 0) 1 - PIGMENT_PALER * k else 1 - PIGMENT_RICHER * k)
+                val pig = IntArray(3)
+                fromLumaHueChroma(ny.roundToInt(), Math.floorMod(nh, 1536), nc.roundToInt(), pig)
+                for (j in 0..2) out[j] = lerp(out[j].coerceIn(0, 255), pig[j], w)
+            }
+        }
+        // Pale fur (Eevee's ruff, cream bellies) is nearly the same whatever the body colour: it shifts much less.
+        val pale = smoothstep(PALE_Y_LO, PALE_Y_HI, y.toDouble()) * (1 - smoothstep(PALE_CHROMA_LO, PALE_CHROMA_HI, c.toDouble()))
+        val amount = 1 - PALE_KEEP * pale
+        if (amount < 1.0) for (j in 0..2) out[j] = lerp(intArrayOf(r, g, b)[j], out[j].coerceIn(0, 255), amount)
         return argb(alpha, out)
     }
+
+    /** The shade genes: each step lightens (towards cream) or darkens (richer, deeper) the fur a little. */
+    private fun shade(px: IntArray, regions: Regions, step: Int) {
+        val out = IntArray(3)
+        for (i in px.indices) {
+            val p = px[i]; val alpha = p ushr 24
+            if (alpha == 0 || regions.kinds[i] != KIND_PIGMENT || regions.nose[i]) continue
+            val r = (p shr 16) and 255; val g = (p shr 8) and 255; val b = p and 255
+            val y = luma(r, g, b); val c = max3(r, g, b) - min3(r, g, b)
+            val ny = if (step > 0) y + (255 - y) * SHADE_LIGHTEN * step else y * (1 + SHADE_DARKEN * step)
+            val nc = c * (if (step > 0) 1 - SHADE_PALER * step else 1 - SHADE_RICHER * step)
+            // Warm fur also moves a little along the pigment path: lighter is more golden, darker redder.
+            val h = hue(r, g, b)
+            fromLumaHueChroma(ny.roundToInt(), Math.floorMod(h + (warmHueWeight(h) * SHADE_HUE * step).roundToInt(), 1536), nc.roundToInt(), out)
+            px[i] = argb(alpha, out)
+        }
+    }
+
+    private const val PIGMENT_RANGE = 50.0      // a shift this big (degrees) goes all the way along the pigment path
+    private const val PIGMENT_HUE = 0.6         // the hue moves this much of the shift
+    private const val PIGMENT_HUE_LO = 30       // chestnut red, about 7 degrees (1536 scale: 256 = 60 degrees)
+    private const val PIGMENT_HUE_HI = 180      // gold, about 42 degrees (pure yellow at mid lightness reads olive)
+    private const val PIGMENT_LIGHTEN = 0.50    // at full shift towards yellow: this much of the way to white
+    private const val PIGMENT_DARKEN = 0.38     // at full shift towards red: this much darker
+    private const val PIGMENT_PALER = 0.25
+    private const val PIGMENT_RICHER = 0.0
+    private const val PALE_Y_LO = 120.0
+    private const val PALE_Y_HI = 190.0
+    private const val PALE_CHROMA_LO = 45.0
+    private const val PALE_CHROMA_HI = 110.0
+    private const val PALE_KEEP = 0.85          // pale fur keeps this much of its own colour
+    private const val SHADE_LIGHTEN = 0.08      // per step: this much of the way to white
+    private const val SHADE_DARKEN = 0.07       // per step: this much darker
+    private const val SHADE_PALER = 0.04
+    private const val SHADE_RICHER = 0.03
+    private const val SHADE_HUE = 7             // per step, on warm fur (1536 scale)
 
     private fun whiten(px: IntArray, level: Int) {
         val threshold = 200 - level * 12           // more white genes = more of the body counts as "pale"

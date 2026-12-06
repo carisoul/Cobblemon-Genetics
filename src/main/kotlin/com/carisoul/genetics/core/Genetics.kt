@@ -38,6 +38,8 @@ data class GeneticsRules(
     val blueEyeAlleleFrequency: Double = 0.1,
     /** Each hue-drift allele (indigo, verdant): two copies show, so about 1 in 100 blue, green or purple Pokémon each at 0.1. */
     val hueDriftAlleleFrequency: Double = 0.1,
+    /** "Light" allele frequency at each shade locus. 0.5 = most wild Pokémon within a step or two of their species' shade. */
+    val shadeAlleleFrequency: Double = 0.5,
     val lethalLoci: Int = 2000,
 )
 
@@ -65,6 +67,7 @@ object Genetics {
         g.kit = diploid(rules.piebaldAlleleFrequency, random)
         g.blue = diploid(rules.blueEyeAlleleFrequency, random)
         for (locus in 0 until Genome.WHITE_LOCI) g.white[locus] = diploid(rules.whiteAlleleFrequency, random)
+        for (locus in 0 until Genome.SHADE_LOCI) g.shade[locus] = diploid(rules.shadeAlleleFrequency, random)
         val offset = random.nextGaussian() * rules.wildIndividualColourSpread
         for (i in 0 until Genome.COLOUR_COPIES) g.colour[i] = wildColour(species, offset, rules, random)
         val load = poisson(rules.lethalLoad, random)
@@ -95,6 +98,7 @@ object Genetics {
         c.kit = pass(mother.kit, random) or (pass(father.kit, random) shl 1)
         c.blue = pass(mother.blue, random) or (pass(father.blue, random) shl 1)
         for (locus in 0 until Genome.WHITE_LOCI) c.white[locus] = pass(mother.white[locus], random) or (pass(father.white[locus], random) shl 1)
+        for (locus in 0 until Genome.SHADE_LOCI) c.shade[locus] = pass(mother.shade[locus], random) or (pass(father.shade[locus], random) shl 1)
         for (locus in 0 until Genome.COLOUR_LOCI) {
             c.colour[locus * 2] = mutate(mother.colour[locus * 2 + random.nextInt(2)], rules, random)
             c.colour[locus * 2 + 1] = mutate(father.colour[locus * 2 + random.nextInt(2)], rules, random)
@@ -139,6 +143,8 @@ object Genetics {
         g.kit = listOf(0, 0, 1, 2, 3)[random.nextInt(5)]   // none 40%, one copy 40%, two copies 20%
         for (i in g.white.indices) g.white[i] = if (random.nextBoolean()) any() else 0
         g.blue = shows(0.3)
+        // Shade: anywhere from darkest to lightest, so the wand shows it more often than the wild does.
+        for (i in g.shade.indices) g.shade[i] = any()
         // Colour: one offset for the whole Pokémon, up to about 90 degrees either way, plus a little per copy.
         val offset = random.nextGaussian() * 45.0
         for (i in g.colour.indices) g.colour[i] = ColourAllele(species, ColourAllele.wrap((offset + random.nextGaussian() * 6.0).roundToInt()))
@@ -177,6 +183,9 @@ object Genetics {
      * black), as in a liver-nosed yellow Labrador.
      */
     fun liverNose(g: Genome): Boolean = g.coat[Coat.TYRP1] == 3 && coat(g).let { it == CoatPhenotype.RED || it == CoatPhenotype.YELLOW }
+
+    /** -4 (darkest) .. +4 (lightest): the shade genes, 0 = the species' own shade. */
+    fun shade(g: Genome): Int = g.shade.sumOf { copies(it) } - Genome.SHADE_LOCI
 
     /** 0..8: how much of the pale areas turn white. */
     fun whiteLevel(g: Genome): Int = g.white.sumOf { copies(it) }
@@ -236,7 +245,8 @@ object Genetics {
         append(g.colour.joinToString(",") { if (it.isNone) "" else "${it.origin}~${it.delta}" }).append(';')
         append(g.lethal.joinToString(",")).append(';')
         append(g.deadLocus).append(';')
-        append(g.blue)
+        append(g.blue).append(';')
+        append(g.shade.joinToString("") { it.toString() })
     }
 
     fun decode(text: String): Genome? = runCatching {
@@ -261,6 +271,8 @@ object Genetics {
         g.deadLocus = f[8].toInt()
         // Added later: genomes saved before the blue-eye gene have no field 9 and carry none.
         g.blue = (f.getOrNull(9)?.toIntOrNull() ?: 0) and 3
+        // Genomes saved before the shade genes have no field 10: one copy at each locus, the species' own shade.
+        for (i in 0 until Genome.SHADE_LOCI) g.shade[i] = (f.getOrNull(10)?.getOrNull(i)?.digitToInt() ?: 1) and 3
         g
     }.getOrNull()
 

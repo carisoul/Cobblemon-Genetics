@@ -80,6 +80,7 @@ object GeneticsNetwork {
             if (expresses && config.sunbleach && Sunbleach.shows(Genetics.coat(genome))) Sunbleach.level(pokemon) else -1,
             expresses && Genetics.blueEyes(genome),
             if (expresses && Genetics.coat(genome) == com.carisoul.genetics.core.CoatPhenotype.NORMAL) Genetics.hueDrift(genome) else 0,
+            if (expresses && Genetics.coat(genome) != com.carisoul.genetics.core.CoatPhenotype.ALBINO) Genetics.shade(genome) else 0,
         ).joinToString(";")
         ServerPlayNetworking.send(
             player,
