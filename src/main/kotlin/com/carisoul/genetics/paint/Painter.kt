@@ -169,8 +169,9 @@ object Painter {
     /**
      * Paints [src] (ARGB, row-major, [width] x [height]) into a new array. [geometry] (may be null) places piebald
      * patches on the 3D body and finds the eyes; [layer] = an overlay layer (glow etc.), which gets no patches or eyes.
+     * [glow]: pixels that are opaque in the species' emissive layer (they keep their colours).
      */
-    fun paint(src: IntArray, width: Int, height: Int, geometry: Geometry?, look: Look, layer: Boolean = false): IntArray {
+    fun paint(src: IntArray, width: Int, height: Int, geometry: Geometry?, look: Look, layer: Boolean = false, glow: BooleanArray? = null): IntArray {
         val out = src.copyOf()
         if (look.isPlain) return out
         if (!layer) geometry?.resolveEyes(src, width, height) { p ->
@@ -184,7 +185,7 @@ object Painter {
         }
         // 2. White-amount genes: pale areas spread and turn white.
         if (look.white > 0) whiten(out, look.white)
-        val regions by lazy { Regions.of(src, width, height, if (layer) null else geometry) }
+        val regions by lazy { Regions.of(src, width, height, if (layer) null else geometry, glow) }
         // 3. Coat colour.
         if (look.coat != CoatPhenotype.NORMAL) coat(out, src, look.coat, regions, look.sun.coerceIn(0, 4) / 4.0, look.albinoKeepsYellow, look.whiteIsCoat && look.coat != CoatPhenotype.ALBINO, look.keepsDye)
         // 3b. Hue drift: a blue, green or purple species' main colour turns 60 degrees, its plant parts a little (accents
@@ -600,6 +601,8 @@ object Painter {
     private const val KIND_EYE = 3
     private const val KIND_NONE = 4
     private const val KIND_KEEP = 5       // not fur or skin: flames, glowing orbs, gems, cheek sacs, hats
+    private const val DARK_BODY_Y = 70    // a body whose median luma is below this is dark (Umbreon): solid dark patches are fur
+    private const val GLOW_MATCH_CHROMA = 40  // glowing colours this vivid mark the same part elsewhere on the texture
     private const val KIND_SECOND = 6     // a cool species' other colours (Tentacruel's tentacles): coats leave them
     private const val KIND_ACCENT = 7     // small vivid parts in another hue: coats give them an accent colour
     private const val KIND_PLANT = 8      // leaves, bulbs, petals, mushrooms: each coat tints them a little (see [plantTint])
@@ -697,7 +700,7 @@ object Painter {
         }
 
         companion object {
-            fun of(src: IntArray, w: Int, h: Int, geo: Geometry?): Regions {
+            fun of(src: IntArray, w: Int, h: Int, geo: Geometry?, glow: BooleanArray? = null): Regions {
                 val n = src.size
                 val lum = IntArray(n); val kinds = IntArray(n)
                 var opaque = 0
@@ -729,6 +732,34 @@ object Painter {
                         val p = src[i]; val r = (p shr 16) and 255; val g = (p shr 8) and 255; val b = p and 255
                         kinds[i] = kind(lum[i], max3(r, g, b) - min3(r, g, b))
                     }
+                }
+                // A dark-bodied species (Umbreon, Houndour): its darkest fur shading is as dark and grey as a line, so
+                // its "outlines" are fur, and coats paint them instead of leaving black specks. Lines around the eyes stay.
+                run {
+                    val bodyY = (0 until n).filter { kinds[it] == KIND_PIGMENT }.map { lum[it] }.sorted()
+                    if (bodyY.size >= 20 && bodyY[bodyY.size / 2] < DARK_BODY_Y) {
+                        val dark = (0 until n).filter { i ->
+                            kinds[i] == KIND_OUTLINE && (-1..1).none { dy -> (-1..1).any { dx ->
+                                val x = i % w + dx; val y = i / w + dy
+                                x in 0 until w && y in 0 until h && kinds[y * w + x] == KIND_EYE
+                            } }
+                        }
+                        dark.forEach { kinds[it] = KIND_PIGMENT }
+                    }
+                }
+                // Parts that glow (opaque in the species' emissive layer: Umbreon's rings) keep their colours. The glow
+                // layer often covers only some copies of a part (one side of Umbreon's rings), so pixels painted in the
+                // same vivid colours keep theirs too (at most twice the glow's own size, so a glowing body can't spread).
+                if (glow != null && glow.size == n) {
+                    val glowColours = HashSet<Int>()
+                    for (i in 0 until n) if (glow[i] && kinds[i] != KIND_NONE) {
+                        kinds[i] = KIND_KEEP
+                        if (chroma(src[i]) >= GLOW_MATCH_CHROMA) glowColours += src[i] and 0xFFFFFF
+                    }
+                    val same = (0 until n).filter { i ->
+                        !glow[i] && (kinds[i] == KIND_PIGMENT || kinds[i] == KIND_WHITE) && (src[i] and 0xFFFFFF) in glowColours
+                    }
+                    if (same.size <= 2 * glow.count { it }) same.forEach { kinds[it] = KIND_KEEP }
                 }
                 // Body skin on eye bones: an eye pixel in a colour the plain body has (3 or more pixels) is body.
                 if (geo != null && geo.bodyColouredEyes) {

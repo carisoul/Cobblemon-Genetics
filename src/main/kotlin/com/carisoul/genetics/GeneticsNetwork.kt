@@ -34,7 +34,7 @@ data class GenesPayload(
     val genome: String,
     val visible: String,
     val ivGenes: Boolean,
-    val lethalGenes: Boolean,
+    val inbreedingPenalty: Boolean,
 ) : CustomPacketPayload {
     override fun type() = TYPE
 
@@ -46,7 +46,7 @@ data class GenesPayload(
             ByteBufCodecs.STRING_UTF8, GenesPayload::genome,
             ByteBufCodecs.STRING_UTF8, GenesPayload::visible,
             ByteBufCodecs.BOOL, GenesPayload::ivGenes,
-            ByteBufCodecs.BOOL, GenesPayload::lethalGenes,
+            ByteBufCodecs.BOOL, GenesPayload::inbreedingPenalty,
             ::GenesPayload,
         )
     }
@@ -83,7 +83,7 @@ object GeneticsNetwork {
         ).joinToString(";")
         ServerPlayNetworking.send(
             player,
-            GenesPayload(pokemon.uuid, swabbed, if (swabbed) Genetics.encode(genome) else "", visible, config.ivGenes, config.lethalGenes),
+            GenesPayload(pokemon.uuid, swabbed, if (swabbed) Genetics.encode(genome) else "", visible, config.ivGenes, config.inbreedingPenalty),
         )
     }
 }

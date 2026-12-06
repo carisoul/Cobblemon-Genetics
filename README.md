@@ -1,3 +1,5 @@
+<img src="docs/logo/icon.png" alt="Cobblemon Genetics" width="160" align="right">
+
 # Cobblemon Genetics
 
 Have you ever felt that your Pokemon just aren't...unique enough? Do you love genetics? Want to spice up your breeding practices in the game? This mod may be for you! Cobblemon Genetics adds mendelian genetics to the game.
@@ -66,13 +68,13 @@ ships no Pokémon art.
 
 ## Config
 
-`config/cobblemon_genetics.json` (server side): `ivGenes`, `dittoClones`, `lethalGenes`,
+`config/cobblemon_genetics.json` (server side): `ivGenes`, `dittoClones`, `inbreedingPenalty`,
 `speciesFromEitherParent`, `sunbleach`, rarities and allele frequencies, color numbers, and per-species lists such
 as `noColourGenes` and `keepsDye`.
 
 ## Commands (operators)
 
-`/genetics inspect <slot>`, `/genetics coat|piebald|white|colour|shiny|hue <slot> <value>`,
+`/genetics inspect <slot>`, `/genetics coat|piebald|white|color|shiny|hue <slot> <value>`,
 `/genetics breed <slot> <slot>` (makes an egg from two party Pokémon, for testing).
 
 ## Building

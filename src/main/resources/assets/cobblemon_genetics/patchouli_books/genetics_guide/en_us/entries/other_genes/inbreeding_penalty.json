@@ -1,9 +1,9 @@
 {
-  "name": "Broken Genes",
+  "name": "Inbreeding Penalty",
   "category": "cobblemon_genetics:other_genes",
   "icon": "minecraft:cracked_stone_bricks",
   "sortnum": 3,
-  "flag": "cobblemon_genetics:lethal_genes",
+  "flag": "cobblemon_genetics:inbreeding_penalty",
   "pages": [
     { "type": "patchouli:text", "text": "About 4 in 10 wild Pokémon carry at least one hidden broken gene. One copy does nothing. An egg that gets the same broken gene from both parents never hatches." },
     { "type": "patchouli:text", "text": "Close relatives often carry the same broken genes, so inbreeding loses more eggs. A DNA test shows how many broken genes a Pokémon carries." }

@@ -2,6 +2,7 @@ package com.carisoul.genetics
 
 import com.carisoul.genetics.core.GeneticsRules
 import com.google.gson.GsonBuilder
+import com.google.gson.annotations.SerializedName
 import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Files
 import kotlin.math.sqrt
@@ -15,8 +16,12 @@ class GeneticsConfig {
     var ivGenes = true
     /** A Ditto egg is an exact genetic copy of the other parent. Off = Ditto passes its own genes. */
     var dittoClones = true
-    /** Eggs with two copies of the same broken gene never hatch. */
-    var lethalGenes = false
+    /**
+     * Inbreeding penalty: eggs with two copies of the same broken gene never hatch, so breeding close relatives loses
+     * more eggs. ("lethalGenes" in older config files.)
+     */
+    @field:SerializedName(value = "inbreedingPenalty", alternate = ["lethalGenes"])
+    var inbreedingPenalty = false
     /** The baby is the mother's or the father's species, 50/50. Off = always the mother's (Cobbreeding default). */
     var speciesFromEitherParent = true
 
@@ -32,7 +37,9 @@ class GeneticsConfig {
     var wildColourSpreadDegrees = 6.0
     var wildFarColourChance = 0.01
     var colourMutationChance = 0.002
-    var lethalLoad = 0.58
+    /** Inbreeding penalty: average number of hidden broken genes a wild Pokémon carries. ("lethalLoad" in older files.) */
+    @field:SerializedName(value = "brokenGeneLoad", alternate = ["lethalLoad"])
+    var brokenGeneLoad = 0.58
     /** Blue-eye gene (recessive) allele frequency; blue-eyed wild Pokémon are about this squared (0.1 = 1 in 100). */
     var blueEyeAlleleFrequency = 0.1
     /**
@@ -127,7 +134,7 @@ class GeneticsConfig {
         wildColourSpread = wildColourSpreadDegrees,
         wildFarColourChance = wildFarColourChance,
         colourMutationChance = colourMutationChance,
-        lethalLoad = lethalLoad,
+        lethalLoad = brokenGeneLoad,
         blueEyeAlleleFrequency = blueEyeAlleleFrequency,
         hueDriftAlleleFrequency = hueDriftAlleleFrequency,
     )

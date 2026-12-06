@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component
  *  /genetics coat <slot> <normal|albino|red|yellow|black|brown>
  *  /genetics piebald <slot> <0..2>
  *  /genetics white <slot> <0..8>
- *  /genetics colour <slot> <degrees>              all colour copies = own species turned by <degrees>
+ *  /genetics color <slot> <degrees>               all color copies = own species turned by <degrees>
  *  /genetics shiny <slot> <0..2>                  number of shiny copies
  *  /genetics hue <slot> <none|indigo|verdant>      hue-drift genes (blue, green and purple species)
  *  /genetics breed <slot> <slot>                  an egg from these two, like a pasture would make (hatches fast)
@@ -62,7 +62,7 @@ object GeneticsCommands {
                             var left = IntegerArgumentType.getInteger(it, "level")
                             for (i in g.white.indices) { val c = minOf(2, left); g.white[i] = (1 shl c) - 1; left -= c }
                         } })))
-                .then(literal("colour").then(argument("slot", IntegerArgumentType.integer(1, 6))
+                .then(literal("color").then(argument("slot", IntegerArgumentType.integer(1, 6))
                     .then(argument("degrees", IntegerArgumentType.integer(-180, 180))
                         .executes { ctx -> edit(ctx) { g, p ->
                             val d = ColourAllele.wrap(IntegerArgumentType.getInteger(ctx, "degrees"))
@@ -116,7 +116,7 @@ object GeneticsCommands {
             "coat loci " + Coat.NAMES.indices.joinToString(" ") { "${Coat.NAMES[it]}=${copiesText(g.coat[it])}" },
             "shiny ${copiesText(g.shiny)}, piebald ${copiesText(g.kit)}, blue eyes ${copiesText(g.blue)}, white level ${Genetics.whiteLevel(g)}",
             "IVs " + Genetics.ivs(g).joinToString("/"),
-            "colour " + g.colour.joinToString(" ") { "${it.origin.substringAfter(':')}${if (it.delta >= 0) "+" else ""}${it.delta}" },
+            "color " + g.colour.joinToString(" ") { "${it.origin.substringAfter(':')}${if (it.delta >= 0) "+" else ""}${it.delta}" },
             "lethal carried ${g.lethal.size}${if (g.deadLocus != 0) " (DEAD at ${g.deadLocus})" else ""}, swabbed ${PokemonGenes.isSwabbed(pokemon)}",
         )
         lines.forEach { l -> ctx.source.sendSuccess({ Component.literal(l) }, false) }
@@ -140,7 +140,7 @@ object GeneticsCommands {
         if (Genetics.blueEyes(g)) parts += "blue eyes"
         when (Genetics.hueDrift(g)) { 1 -> parts += "indigo drift"; -1 -> parts += "verdant drift" }
         if (Genetics.isShiny(g)) parts += "shiny"
-        if (!PokemonGenes.expressesColour(pokemon)) parts += "(colour genes not shown: this species can't breed)"
+        if (!PokemonGenes.expressesColour(pokemon)) parts += "(color genes not shown: this species can't breed)"
         return parts.joinToString(", ")
     }
 

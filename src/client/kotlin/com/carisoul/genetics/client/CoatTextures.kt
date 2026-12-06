@@ -73,6 +73,8 @@ object CoatTextures {
         return runCatching {
             val look = look(aspects, resolver.name.toString()) ?: return original
             if (look.isPlain) return original
+            // A glow layer stays as it is: glowing parts (Umbreon's rings, flames) keep their colours on every coat.
+            if (layer && original.path.contains("emissive")) return original
             val model = runCatching { resolver.getResolvedModel(state) }.getOrNull()
             val key = "$original|$model|$layer|${lookKey(look)}"
             generated[key]?.id ?: run {
@@ -93,7 +95,7 @@ object CoatTextures {
                 runCatching {
                     val w = img.width; val h = img.height
                     val px = IntArray(w * h) { i -> abgrToArgb(img.getPixelRGBA(i % w, i / w)) }
-                    val out = Painter.paint(px, w, h, geo, look, layer)
+                    val out = Painter.paint(px, w, h, geo, look, layer, if (layer) null else glowMask(original, w, h))
                     for (i in out.indices) img.setPixelRGBA(i % w, i / w, argbToAbgr(out[i]))
                     img
                 }.getOrNull()
@@ -102,6 +104,18 @@ object CoatTextures {
             Minecraft.getInstance().execute { finish(key, painted, myEpoch) }
         }
     }
+
+    /**
+     * The pixels of [original] that glow: opaque in the texture of the same name with "_emissive" (umbreon.png ->
+     * umbreon_emissive.png), when there is one of the same size. Null when there isn't.
+     */
+    private fun glowMask(original: ResourceLocation, w: Int, h: Int): BooleanArray? = runCatching {
+        val id = ResourceLocation.fromNamespaceAndPath(original.namespace, original.path.removeSuffix(".png") + "_emissive.png")
+        readImage(id)?.use { img ->
+            if (img.width != w || img.height != h) null
+            else BooleanArray(w * h) { i -> (img.getPixelRGBA(i % w, i / w) ushr 24) >= 128 }
+        }
+    }.getOrNull()
 
     /** Back on the render thread: upload the painted image and make room in the cache. */
     private fun finish(key: String, image: NativeImage?, myEpoch: Int) {

@@ -13,7 +13,8 @@ import kotlin.math.sin
  * Blockbench shows it (rest pose): bone hierarchy, pivots, rotations, inflate, box and per-face UVs. Uses Blockbench's
  * conversion (x mirrored, x/y rotations negated, Euler order ZYX).
  */
-class ModelRender(json: String) {
+/** [onlyUnder]: draw only that bone and the bones under it (e.g. "head"). */
+class ModelRender(json: String, onlyUnder: String? = null) {
     /** A textured quad: 3D point at texture position (s, t) in 0..1 = p0 + s*ds + t*dt; UV rect in texture units. */
     class Quad(val p0: DoubleArray, val ds: DoubleArray, val dt: DoubleArray, val u: Double, val v: Double, val w: Double, val h: Double)
 
@@ -38,6 +39,11 @@ class ModelRender(json: String) {
                 val pv = vec(b, "pivot"); val rt = vec(b, "rotation")
                 chain += doubleArrayOf(-pv[0], pv[1], pv[2]) to doubleArrayOf(-rt[0], -rt[1], rt[2])
                 b = b.get("parent")?.asString?.let { byName[it] }
+            }
+            if (onlyUnder != null) {
+                var a: JsonObject? = bone; var found = false; var n = 0
+                while (a != null && n++ < 64) { if (a.get("name")?.asString == onlyUnder) { found = true; break }; a = a.get("parent")?.asString?.let { byName[it] } }
+                if (!found) continue
             }
             val boneMirror = bone.get("mirror")?.asBoolean ?: false
             for (ce in bone.getAsJsonArray("cubes") ?: continue) {
@@ -96,7 +102,7 @@ class ModelRender(json: String) {
      * Renders with yaw/pitch (degrees), orthographic, into a size x size image (transparent background). [texture] is
      * the (painted) texture, [tw] x [th] pixels. [scale] and [centre] let several looks share one framing.
      */
-    fun render(texture: IntArray, tw: Int, th: Int, yaw: Double, pitch: Double, size: Int, frame: Frame = frame(yaw, pitch, size)): BufferedImage {
+    fun render(texture: IntArray, tw: Int, th: Int, yaw: Double, pitch: Double, size: Int, frame: Frame = frame(yaw, pitch, size), ambient: Double = 0.62): BufferedImage {
         val img = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
         val zbuf = DoubleArray(size * size) { Double.NEGATIVE_INFINITY }
         val sx = tw.toDouble() / textureWidth; val sy = th.toDouble() / textureHeight
@@ -105,7 +111,7 @@ class ModelRender(json: String) {
             val a = view(q.p0, yaw, pitch); val bw = view(add(q.p0, q.ds), yaw, pitch); val cw = view(add(q.p0, q.dt), yaw, pitch)
             val B = sub(bw, a); val C = sub(cw, a)
             val n = cross(B, C); val nl = norm(n)
-            val shade = 0.62 + 0.38 * abs(nl[0] * light[0] + nl[1] * light[1] + nl[2] * light[2])
+            val shade = ambient + (1 - ambient) * abs(nl[0] * light[0] + nl[1] * light[1] + nl[2] * light[2])
             // screen coordinates
             fun sxp(p: DoubleArray) = frame.cx + p[0] * frame.scale
             fun syp(p: DoubleArray) = frame.cy - p[1] * frame.scale

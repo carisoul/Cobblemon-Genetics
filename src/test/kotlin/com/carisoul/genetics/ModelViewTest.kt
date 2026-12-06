@@ -41,6 +41,7 @@ class ModelViewTest {
             val names = zip.entries().asSequence().map { it.name }.toList()
             val texRe = Regex("assets/cobblemon/textures/pokemon/\\d+_([a-z0-9_]+)/\\1\\.png")
             val all = names.mapNotNull { n -> texRe.matchEntire(n)?.let { it.groupValues[1] to n } }.toMap().toSortedMap()
+            val glows = HashMap<String, BooleanArray?>()
             fun load(s: String): Triple<ModelRender, Geometry, Triple<IntArray, Int, Int>>? {
                 val tex = all[s] ?: return null
                 val geoName = names.firstOrNull { Regex("assets/cobblemon/bedrock/pokemon/models/\\d+_$s/$s(_male|_female)?\\.geo\\.json").matches(it) } ?: return null
@@ -48,6 +49,9 @@ class ModelViewTest {
                 val geo = Geometry.parse(json)?.let { PaintedEyes.apply(s, it) } ?: return null
                 val model = runCatching { ModelRender(json) }.getOrNull() ?: return null
                 val img = ImageIO.read(zip.getInputStream(zip.getEntry(tex))) ?: return null
+                glows[s] = zip.getEntry(tex.removeSuffix(".png") + "_emissive.png")?.let { ImageIO.read(zip.getInputStream(it)) }
+                    ?.takeIf { it.width == img.width && it.height == img.height }
+                    ?.let { e -> BooleanArray(img.width * img.height) { i -> (e.getRGB(i % img.width, i / img.width) ushr 24) >= 128 } }
                 return Triple(model, geo, Triple(img.getRGB(0, 0, img.width, img.height, null, 0, img.width), img.width, img.height))
             }
             val views = listOf(150.0 to 15.0, -30.0 to 15.0)   // front three-quarter, back three-quarter
@@ -60,7 +64,7 @@ class ModelViewTest {
                     val pic = BufferedImage(ls.size * cell, views.size * cell + 16, BufferedImage.TYPE_INT_RGB)
                     val g = pic.createGraphics(); g.color = Color(40, 90, 90); g.fillRect(0, 0, pic.width, pic.height)
                     for ((li, look) in ls.withIndex()) {
-                        val painted = Painter.paint(src, w, h, geo, look.second)
+                        val painted = Painter.paint(src, w, h, geo, look.second, glow = glows[s])
                         g.color = Color.WHITE; g.drawString("$s: ${look.first}", li * cell + 4, 12)
                         for ((vi, v) in views.withIndex()) g.drawImage(model.render(painted, w, h, v.first, v.second, cell), li * cell, 16 + vi * cell, null)
                     }
@@ -84,7 +88,7 @@ class ModelViewTest {
                     val (src, w, h) = t
                     val ls = looks(s)
                     for ((ci, li) in cols.withIndex()) {
-                        val painted = Painter.paint(src, w, h, geo, ls[li].second)
+                        val painted = Painter.paint(src, w, h, geo, ls[li].second, glow = glows[s])
                         for ((vi, v) in views.withIndex())
                             g.drawImage(model.render(painted, w, h, v.first, v.second, cell), ox + (vi * cols.size + ci) * cell + vi * 6, oy + 14, null)
                     }

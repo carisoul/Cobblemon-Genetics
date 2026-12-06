@@ -53,10 +53,10 @@ object GeneticsMod : ModInitializer {
         CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL) { PokemonGenes.get(it.pokemon) }
         CobblemonEvents.EVOLUTION_COMPLETE.subscribe(Priority.NORMAL) { PokemonGenes.refresh(it.pokemon) }
 
-        // An egg with two copies of the same broken gene never hatches; Cobbreeding then removes it.
+        // Inbreeding penalty: an egg with two copies of the same broken gene never hatches; Cobbreeding then removes it.
         CobblemonEvents.HATCH_EGG_PRE.subscribe(Priority.HIGH) { event ->
             val genome = GenomeProperty.find(event.egg) ?: return@subscribe
-            if (GeneticsConfig.instance.lethalGenes && Genetics.isLethal(genome)) {
+            if (GeneticsConfig.instance.inbreedingPenalty && Genetics.isLethal(genome)) {
                 event.cancel()
                 event.player.sendSystemMessage(Component.translatable("message.cobblemon_genetics.egg_died").withStyle(ChatFormatting.GRAY))
             }

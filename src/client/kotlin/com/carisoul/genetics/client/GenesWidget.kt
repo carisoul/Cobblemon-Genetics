@@ -90,7 +90,7 @@ class GenesWidget(x: Int, y: Int, private val pokemon: Pokemon) :
             val ivs = Genetics.ivs(genome)
             row(g, tr("ivs"), ivs.joinToString(" "))
         }
-        if (data.lethalGenes) row(g, tr("lethal"), genome.lethal.size.toString())
+        if (data.inbreedingPenalty) row(g, tr("lethal"), genome.lethal.size.toString())
     }
 
     // --------------------------------------------------------------------------------------------------------------
