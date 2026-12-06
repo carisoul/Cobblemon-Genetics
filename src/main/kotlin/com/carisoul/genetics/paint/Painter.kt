@@ -331,6 +331,7 @@ object Painter {
     private const val SHADE_DARKEN = 0.07       // per step: this much darker
     private const val SHADE_PALER = 0.04
     private const val SHADE_RICHER = 0.03
+    private const val WHITENED_MIN = 10        // the white genes lightened a pixel at least this much: it is white fur
     private const val SHADE_HUE = 7             // per step, on warm fur (1536 scale)
 
     private fun whiten(px: IntArray, level: Int) {
@@ -361,7 +362,11 @@ object Painter {
                 val o = src[i]; val orr = (o shr 16) and 255; val og = (o shr 8) and 255; val ob = o and 255
                 base = if (max3(orr, og, ob) - min3(orr, og, ob) >= DYE_CHROMA && luma(orr, og, ob) >= DYE_MIN_Y) KIND_KEEP else KIND_PIGMENT
             }
-            val white = base == KIND_WHITE || (p != src[i] && kind(luma(r, g, b), max3(r, g, b) - min3(r, g, b)) == KIND_WHITE)
+            // Turned white by the white genes: only when they really lightened it. A pastel body (Espeon's lilac) that
+            // they barely touched is still coat, so a brown Espeon doesn't keep lilac blotches.
+            val o = src[i]
+            val lifted = luma(r, g, b) - luma((o shr 16) and 255, (o shr 8) and 255, o and 255) >= WHITENED_MIN
+            val white = base == KIND_WHITE || (p != o && lifted && kind(luma(r, g, b), max3(r, g, b) - min3(r, g, b)) == KIND_WHITE)
             if (whiteIsCoat && (white || base == KIND_WHITE) && base != KIND_EYE && base != KIND_KEEP) return KIND_PIGMENT
             return if (white) KIND_WHITE else base
         }
