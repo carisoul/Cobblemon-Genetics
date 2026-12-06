@@ -2,7 +2,7 @@
 
 Real Mendelian genetics for Cobblemon breeding, for Fabric 1.21.1. Every Pokémon carries two copies of each gene,
 one from each parent, and every egg gets one of each parent's two copies at random. Rare colors can hide for
-generations in carriers and then suddenly appear. Based on the rules of
+generations in carriers and then suddenly appear. Partially based on the rules of
 [Pokémon Emerald: Real Genetics](https://github.com/IvanKuria/pokeemerald-real-genetics) by Ivan Kuria.
 
 **Requires:** Cobblemon 1.8.4+, [Cobbreeding](https://modrinth.com/mod/cobbreeding) 2.4.x, Fabric API and
