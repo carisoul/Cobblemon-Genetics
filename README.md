@@ -1,6 +1,6 @@
 # Cobblemon Genetics
 
-Have you ever felt that your Pokemon just aren't…unique enough? Do you love genetics? Want to spice up your breeding practices in the game? This mod may be for you! Cobblemon Genetics adds mendelian genetics to the game. _Note: This mod is in **early development**, please report any issues to the Github page [here](https://github.com/carisoul/Cobblemon-Genetics/issues)._ Partially based on the rules of [Pokémon Emerald: Real Genetics](https://github.com/IvanKuria/pokeemerald-real-genetics) by Ivan Kuria.
+Have you ever felt that your Pokemon just aren't…unique enough? Do you love genetics? Want to spice up your breeding practices in the game? This mod may be for you! Cobblemon Genetics adds mendelian and polygenic color genetics along with some breeding mechanic tweaks to the game. _Note: This mod is in **early development**, please report any issues to the Github page [here](https://github.com/carisoul/Cobblemon-Genetics/issues)._ Partially based on the rules of [Pokémon Emerald: Real Genetics](https://github.com/IvanKuria/pokeemerald-real-genetics) by Ivan Kuria.
 
 **Requires:** Cobblemon 1.8.4+, [Cobbreeding](https://modrinth.com/mod/cobbreeding) 2.4.x, Fabric API and Fabric Language Kotlin (bundled with Cobblemon). **Optional:** Patchouli, for the guide book. Install on **both server and client**. Works with species added by AllTheMons and Mega Showdown.
 
