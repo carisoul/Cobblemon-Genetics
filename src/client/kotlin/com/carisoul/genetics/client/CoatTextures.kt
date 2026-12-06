@@ -147,7 +147,7 @@ object CoatTextures {
 
     /** Reads aspects like cg_coat_albino, cg_pie_1_ab12, cg_white_3 and cg_col0_-12_cobblemon:eevee. */
     fun look(aspects: Set<String>, species: String): Look? {
-        var coat = CoatPhenotype.NORMAL; var pie = 0; var seed = 0L; var white = 0; var sun = 0; var keepsYellow = false; var blueEyes = false; var whiteCoat = false; var geneBlue = false; var drift = 0; var dyed = false
+        var coat = CoatPhenotype.NORMAL; var pie = 0; var seed = 0L; var white = 0; var sun = 0; var keepsYellow = false; var blueEyes = false; var whiteCoat = false; var geneBlue = false; var drift = 0; var dyed = false; var liver = false
         val copies = ArrayList<Pair<NaturalColour, Int>>()
         for (a in aspects) when {
             a.startsWith(PokemonGenes.COAT_ASPECT) -> coat = CoatPhenotype.byId(a.removePrefix(PokemonGenes.COAT_ASPECT)) ?: coat
@@ -159,6 +159,7 @@ object CoatTextures {
             a == PokemonGenes.ALBINO_BLUE_EYES_ASPECT -> blueEyes = true
             a == PokemonGenes.WHITE_IS_COAT_ASPECT -> whiteCoat = true
             a == PokemonGenes.BLUE_EYES_ASPECT -> geneBlue = true
+            a == PokemonGenes.LIVER_NOSE_ASPECT -> liver = true
             a == PokemonGenes.DYE_ASPECT -> dyed = true
             a == PokemonGenes.HUE_UP_ASPECT -> drift = 1
             a == PokemonGenes.HUE_DOWN_ASPECT -> drift = -1
@@ -172,11 +173,11 @@ object CoatTextures {
             }
         }
         val shift = if (copies.isEmpty()) null else naturalColour(species)?.let { ColourShift.of(it, copies).quantized() }
-        return Look(coat, pie, seed, white, sun = sun, albinoKeepsYellow = keepsYellow, shift = shift, albinoBlueEyes = blueEyes, whiteIsCoat = whiteCoat, blueEyes = geneBlue, hueDrift = drift, keepsDye = dyed)
+        return Look(coat, pie, seed, white, sun = sun, albinoKeepsYellow = keepsYellow, shift = shift, albinoBlueEyes = blueEyes, whiteIsCoat = whiteCoat, blueEyes = geneBlue, hueDrift = drift, keepsDye = dyed, liverNose = liver)
     }
 
     private fun lookKey(l: Look): String =
-        "${l.coat.id}/${l.piebald}/${l.piebaldSeed}/${l.white}/${l.sun}/${l.albinoKeepsYellow}/${l.albinoBlueEyes}/${l.whiteIsCoat}/${l.blueEyes}/${l.hueDrift}/${l.keepsDye}/" +
+        "${l.coat.id}/${l.piebald}/${l.piebaldSeed}/${l.white}/${l.sun}/${l.albinoKeepsYellow}/${l.albinoBlueEyes}/${l.whiteIsCoat}/${l.blueEyes}/${l.hueDrift}/${l.keepsDye}/${l.liverNose}/" +
             (l.shift?.let { "%.0f/%.2f/%.0f/%.0f".format(it.hueDegrees, it.chromaScale, it.tintHue, it.tintChroma) } ?: "-")
 
     /** A species' natural colour, read from its default texture. */

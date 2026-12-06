@@ -71,10 +71,19 @@ class GeneticsConfig {
     private fun normaliseGroup(g: String) = g.lowercase().filter { it.isLetterOrDigit() }
 
     /**
-     * Species whose albinos have pale blue eyes instead of red: cats, dogs and foxes, whose albinism usually leaves a
+     * Species whose albinos have pale blue eyes instead of red: cats, dogs, foxes and horses, whose albinism usually leaves a
      * little pigment in the iris. Species ids, namespace optional.
      */
     var albinoBlueEyes: MutableList<String> = DEFAULT_BLUE_EYES.toMutableList()
+
+    /** Which upgrades this file has had (see migrate). Don't edit. */
+    var configVersion = 0
+
+    /** Brings a file written by an older version up to date without undoing the player's own edits. */
+    fun migrate() {
+        if (configVersion < 1) HORSES.forEach { if (it !in albinoBlueEyes) albinoBlueEyes.add(it) }
+        configVersion = CONFIG_VERSION
+    }
 
     /**
      * Species whose white fur is their coat, not a white marking (Furfrou's outer coat): black, brown, red and yellow
@@ -152,6 +161,9 @@ class GeneticsConfig {
         )
 
         /** Cat, dog and fox Pokémon. Editable in the config. */
+        /** Horse-like species, added to albinoBlueEyes in config version 1. */
+        val HORSES = listOf("ponyta", "rapidash", "mudbray", "mudsdale", "blitzle", "zebstrika")
+
         val DEFAULT_BLUE_EYES = listOf(
             // cats
             "meowth", "persian", "perrserker", "skitty", "delcatty", "glameow", "purugly", "purrloin", "liepard",
@@ -162,10 +174,15 @@ class GeneticsConfig {
             "electrike", "manectric", "lillipup", "herdier", "stoutland", "furfrou", "rockruff", "lycanroc",
             "yamper", "boltund", "maschiff", "mabosstiff", "fidough", "dachsbun", "greavard", "houndstone",
             "riolu", "lucario",
+            // horses (cremello and perlino horses have blue eyes)
+            *HORSES.toTypedArray(),
             // foxes and the Eevee family
             "vulpix", "ninetales", "zorua", "zoroark", "fennekin", "braixen", "delphox", "nickit", "thievul",
             "eevee", "vaporeon", "jolteon", "flareon", "espeon", "umbreon", "leafeon", "glaceon", "sylveon",
         )
+
+        /** Bumped when a change has to reach config files written by older versions (see migrate). */
+        const val CONFIG_VERSION = 1
 
         lateinit var instance: GeneticsConfig
             private set
@@ -177,6 +194,7 @@ class GeneticsConfig {
             instance = runCatching {
                 if (Files.exists(file)) gson.fromJson(Files.readString(file), GeneticsConfig::class.java) else null
             }.getOrNull() ?: GeneticsConfig()
+            instance.migrate()
             runCatching { Files.writeString(file, gson.toJson(instance)) }
         }
     }

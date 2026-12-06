@@ -28,6 +28,8 @@ object PokemonGenes {
     const val ALBINO_BLUE_EYES_ASPECT = "cg_albino_blue"
     /** The blue-eye gene (two copies): blue eyes on any coat. */
     const val BLUE_EYES_ASPECT = "cg_blue_eyes"
+    /** A red or yellow coat over two brown copies: a liver-brown nose instead of a dark one. */
+    const val LIVER_NOSE_ASPECT = "cg_liver_nose"
     const val WHITE_IS_COAT_ASPECT = "cg_whitecoat"
     /** The species' colourful markings are dye (Furfrou's trims): coats keep them. */
     const val DYE_ASPECT = "cg_dyed"
@@ -128,6 +130,7 @@ object PokemonGenes {
             out += ALBINO_KEEPS_YELLOW_ASPECT
         if (coat == CoatPhenotype.ALBINO && config.albinoBlueEyes(species)) out += ALBINO_BLUE_EYES_ASPECT
         if (Genetics.blueEyes(genome)) out += BLUE_EYES_ASPECT
+        if (Genetics.liverNose(genome)) out += LIVER_NOSE_ASPECT
         // Hue drift only shows on a normal coat (the client also checks the species is blue, green or purple).
         if (coat == CoatPhenotype.NORMAL) when (Genetics.hueDrift(genome)) { 1 -> out += HUE_UP_ASPECT; -1 -> out += HUE_DOWN_ASPECT }
         if (coat != CoatPhenotype.NORMAL && coat != CoatPhenotype.ALBINO && config.whiteIsCoat(species)) out += WHITE_IS_COAT_ASPECT

@@ -169,6 +169,22 @@ class GeneticsTest {
         }
         assertEquals(-180, ColourAllele.wrap(180)); assertEquals(179, ColourAllele.wrap(-181))
     }
+
+    @Test
+    fun geneWandShuffle() {
+        val random = SplittableRandom(5)
+        val base = Genetics.wild("cobblemon:eevee", true, 0.05, GeneticsRules(), random)
+        base.shiny = 3
+        val seen = HashSet<CoatPhenotype>()
+        repeat(300) {
+            val g = Genetics.shuffle(base, "cobblemon:eevee", random)
+            seen += Genetics.coat(g)
+            assertTrue(Genetics.isShiny(g), "shininess kept")
+            assertTrue(Genetics.ivs(g).contentEquals(Genetics.ivs(base)), "IVs kept")
+            assertEquals(base.lethal, g.lethal, "broken genes kept")
+        }
+        assertEquals(CoatPhenotype.entries.toSet(), seen, "every coat can come up")
+    }
 }
 
 class NonFurBoneTest {

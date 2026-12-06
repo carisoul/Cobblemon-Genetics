@@ -29,11 +29,13 @@ import net.minecraft.network.chat.Component
  *  /genetics shiny <slot> <0..2>                  number of shiny copies
  *  /genetics hue <slot> <none|indigo|verdant>      hue-drift genes (blue, green and purple species)
  *  /genetics breed <slot> <slot>                  an egg from these two, like a pasture would make (hatches fast)
+ *  /genetics spawn <count> [species]               wild Pokémon around you with random looks (see WildCommands)
+ *  /genetics clearwild [radius]                    removes wild Pokémon
  */
 object GeneticsCommands {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
         dispatcher.register(
-            literal("genetics").requires { it.hasPermission(2) }
+            WildCommands.add(literal("genetics").requires { it.hasPermission(2) })
                 .then(literal("inspect").then(argument("slot", IntegerArgumentType.integer(1, 6)).executes { inspect(it) }))
                 .then(literal("coat").then(argument("slot", IntegerArgumentType.integer(1, 6))
                     .then(argument("coat", StringArgumentType.word())
@@ -133,11 +135,12 @@ object GeneticsCommands {
         return 1
     }
 
-    private fun describe(pokemon: Pokemon, g: Genome): String {
+    fun describe(pokemon: Pokemon, g: Genome): String {
         val parts = mutableListOf(Genetics.coat(g).id)
         if (Genetics.piebald(g) > 0) parts += "piebald ×${Genetics.piebald(g)}"
         if (Genetics.whiteLevel(g) > 0) parts += "white ${Genetics.whiteLevel(g)}"
         if (Genetics.blueEyes(g)) parts += "blue eyes"
+        if (Genetics.liverNose(g)) parts += "liver nose"
         when (Genetics.hueDrift(g)) { 1 -> parts += "indigo drift"; -1 -> parts += "verdant drift" }
         if (Genetics.isShiny(g)) parts += "shiny"
         if (!PokemonGenes.expressesColour(pokemon)) parts += "(color genes not shown: this species can't breed)"

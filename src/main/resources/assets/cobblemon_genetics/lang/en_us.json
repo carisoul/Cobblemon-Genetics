@@ -3,6 +3,11 @@
   "item.cobblemon_genetics.dna_swab_test.tooltip": "Use on a Pokémon to reveal all of its genes.",
   "item.cobblemon_genetics.dna_swab_test.done": "%s's DNA test is back: open its Genes tab to see every gene.",
   "item.cobblemon_genetics.dna_swab_test.already": "%s has already been tested.",
+  "item.cobblemon_genetics.gene_wand": "Gene Wand",
+  "item.cobblemon_genetics.gene_wand.tooltip": "Use on a Pokémon to randomize its look genes.",
+  "item.cobblemon_genetics.gene_wand.tooltip2": "Creative only. IVs and shininess stay the same.",
+  "item.cobblemon_genetics.gene_wand.done": "%s's genes were shuffled: %s",
+  "item.cobblemon_genetics.gene_wand.creative_only": "The Gene Wand only works in creative mode.",
   "message.cobblemon_genetics.egg_died": "The egg didn't hatch…",
 
   "cobblemon_genetics.ui.genes": "Genes",

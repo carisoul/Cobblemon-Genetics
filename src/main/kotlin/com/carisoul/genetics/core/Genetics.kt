@@ -111,6 +111,40 @@ object Genetics {
     /** Ditto works like the Amazon molly: the egg is a full genetic copy of the other parent. */
     fun clone(parent: Genome): Genome = parent.copy()
 
+    /**
+     * The Gene Wand (a creative demonstration tool): every look gene of [base] rerolled so each trait has a fair
+     * chance to show, unlike a wild roll where nearly everything is normal. IVs, shininess and broken genes are
+     * kept, so stats and shininess don't change. Hidden copies are random too, so a tested Pokémon shows carriers.
+     */
+    fun shuffle(base: Genome, species: String, random: RandomGenerator): Genome {
+        val g = base.copy()
+        fun hidden() = random.nextInt(3)          // 0, 1 or 2: not two copies
+        fun any() = random.nextInt(4)
+        fun shows(chance: Double) = if (random.nextDouble() < chance) 3 else hidden()
+        for (locus in 0 until Genome.COAT_LOCI) g.coat[locus] = any()
+        when (CoatPhenotype.entries[random.nextInt(CoatPhenotype.entries.size)]) {
+            CoatPhenotype.NORMAL -> { g.coat[Coat.TYR] = hidden(); g.coat[Coat.MC1R] = hidden(); g.coat[Coat.TYRP1] = hidden(); g.coat[Coat.ASIP] = hidden() }
+            CoatPhenotype.ALBINO -> g.coat[Coat.TYR] = 3
+            CoatPhenotype.RED -> { g.coat[Coat.TYR] = hidden(); g.coat[Coat.MC1R] = 3; g.coat[Coat.INTENSITY] = hidden() }
+            CoatPhenotype.YELLOW -> { g.coat[Coat.TYR] = hidden(); g.coat[Coat.MC1R] = 3; g.coat[Coat.INTENSITY] = 3 }
+            CoatPhenotype.BROWN -> { g.coat[Coat.TYR] = hidden(); g.coat[Coat.MC1R] = hidden(); g.coat[Coat.TYRP1] = 3 }
+            CoatPhenotype.BLACK -> { g.coat[Coat.TYR] = hidden(); g.coat[Coat.MC1R] = hidden(); g.coat[Coat.TYRP1] = hidden(); g.coat[Coat.ASIP] = 3 }
+        }
+        // Hue drift: indigo, verdant or neither, a third each (it only shows on blue, green and purple species).
+        when (random.nextInt(3)) {
+            0 -> { g.coat[Coat.INDIGO] = 3; g.coat[Coat.VERDANT] = hidden() }
+            1 -> { g.coat[Coat.VERDANT] = 3; g.coat[Coat.INDIGO] = hidden() }
+            else -> { g.coat[Coat.INDIGO] = hidden(); g.coat[Coat.VERDANT] = hidden() }
+        }
+        g.kit = listOf(0, 0, 1, 2, 3)[random.nextInt(5)]   // none 40%, one copy 40%, two copies 20%
+        for (i in g.white.indices) g.white[i] = if (random.nextBoolean()) any() else 0
+        g.blue = shows(0.3)
+        // Colour: one offset for the whole Pokémon, up to about 90 degrees either way, plus a little per copy.
+        val offset = random.nextGaussian() * 45.0
+        for (i in g.colour.indices) g.colour[i] = ColourAllele(species, ColourAllele.wrap((offset + random.nextGaussian() * 6.0).roundToInt()))
+        return g
+    }
+
     // -----------------------------------------------------------------------------------------------------------
     // phenotype
     // -----------------------------------------------------------------------------------------------------------
@@ -137,6 +171,12 @@ object Genetics {
 
     /** Two copies of the blue-eye gene. */
     fun blueEyes(g: Genome): Boolean = g.blue == 3
+
+    /**
+     * A red or yellow coat over two brown copies: the fur hides the brown, but the nose shows it (liver instead of
+     * black), as in a liver-nosed yellow Labrador.
+     */
+    fun liverNose(g: Genome): Boolean = g.coat[Coat.TYRP1] == 3 && coat(g).let { it == CoatPhenotype.RED || it == CoatPhenotype.YELLOW }
 
     /** 0..8: how much of the pale areas turn white. */
     fun whiteLevel(g: Genome): Int = g.white.sumOf { copies(it) }

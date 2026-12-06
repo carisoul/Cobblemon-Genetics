@@ -8,3 +8,4 @@ out/
 *.iml
 .vscode/
 .kotlin/
+datapack/*.zip

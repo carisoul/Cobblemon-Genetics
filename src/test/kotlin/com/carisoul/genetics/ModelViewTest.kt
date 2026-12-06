@@ -28,6 +28,8 @@ class ModelViewTest {
         "brown" to Look(CoatPhenotype.BROWN, whiteIsCoat = config.whiteIsCoat(s)),
         "red" to Look(CoatPhenotype.RED, whiteIsCoat = config.whiteIsCoat(s)),
         "yellow" to Look(CoatPhenotype.YELLOW, whiteIsCoat = config.whiteIsCoat(s)),
+        "yellow liver" to Look(CoatPhenotype.YELLOW, whiteIsCoat = config.whiteIsCoat(s), liverNose = true),
+        "red liver" to Look(CoatPhenotype.RED, whiteIsCoat = config.whiteIsCoat(s), liverNose = true),
         "indigo drift" to Look(hueDrift = 1),
         "verdant drift" to Look(hueDrift = -1),
     )

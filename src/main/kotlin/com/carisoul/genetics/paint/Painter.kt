@@ -44,6 +44,8 @@ data class Look(
     val hueDrift: Int = 0,
     /** The species' colourful markings are dye (Furfrou's trims): coats keep them and only change the fur. */
     val keepsDye: Boolean = false,
+    /** A red or yellow coat over two brown copies: the nose is liver brown instead of dark. */
+    val liverNose: Boolean = false,
 ) {
     val isPlain get() = coat == CoatPhenotype.NORMAL && piebald == 0 && white == 0 && !blueEyes && hueDrift == 0 && (shift == null || shift.isNone)
 }
@@ -121,6 +123,10 @@ object Painter {
     private const val PINK_CHROMA = 80
     private const val PINK_LO = 150
     private const val PINK_HI = 195
+    private const val LIVER_HUE = 60          // liver nose: reddish brown, redder than a chocolate coat
+    private const val LIVER_CHROMA = 70
+    private const val LIVER_LO = 50
+    private const val LIVER_HI = 110
     private const val CAROT_CHROMA_LO = 28.0  // warm colours this dull or duller go white ...
     private const val CAROT_CHROMA_HI = 70.0  // ... this colourful or more stay
     private const val CAROT_LUMA_LO = 95.0    // warm colours this dark or darker are brown (melanin) and go ...
@@ -187,7 +193,7 @@ object Painter {
         if (look.white > 0) whiten(out, look.white)
         val regions by lazy { Regions.of(src, width, height, if (layer) null else geometry, glow) }
         // 3. Coat colour.
-        if (look.coat != CoatPhenotype.NORMAL) coat(out, src, look.coat, regions, look.sun.coerceIn(0, 4) / 4.0, look.albinoKeepsYellow, look.whiteIsCoat && look.coat != CoatPhenotype.ALBINO, look.keepsDye)
+        if (look.coat != CoatPhenotype.NORMAL) coat(out, src, look.coat, regions, look.sun.coerceIn(0, 4) / 4.0, look.albinoKeepsYellow, look.whiteIsCoat && look.coat != CoatPhenotype.ALBINO, look.keepsDye, look.liverNose)
         // 3b. Hue drift: a blue, green or purple species' main colour turns 60 degrees, its plant parts a little (accents
         // and other colours stay).
         else if (look.hueDrift != 0 && !look.keepsDye && !layer && geometry != null && regions.cool) {
@@ -271,7 +277,7 @@ object Painter {
         }
     }
 
-    private fun coat(px: IntArray, src: IntArray, coat: CoatPhenotype, regions: Regions, sun: Double = 0.0, keepsYellow: Boolean = false, whiteIsCoat: Boolean = false, keepsDye: Boolean = false) {
+    private fun coat(px: IntArray, src: IntArray, coat: CoatPhenotype, regions: Regions, sun: Double = 0.0, keepsYellow: Boolean = false, whiteIsCoat: Boolean = false, keepsDye: Boolean = false, liverNose: Boolean = false) {
         // What a pixel is: a pixel the earlier steps turned white stays white; otherwise its kind on the original texture
         // (decided per light area, so pastel bodies are coat and white fur with shading stays white as a whole).
         // When white fur is the coat (Furfrou), white counts as the lightest pigment, so it joins the coat's shading ramp
@@ -317,6 +323,13 @@ object Painter {
                 px[i] = argb(alpha, out)
                 continue
             }
+            if (liverNose && regions.nose[i] && (coat == CoatPhenotype.RED || coat == CoatPhenotype.YELLOW)) {
+                // Liver: a warm reddish brown, keeping the nose's own shading.
+                val tn = ((y - regions.noseLo).toDouble() / (regions.noseHi - regions.noseLo).coerceAtLeast(1)).coerceIn(0.0, 1.0)
+                fromLumaHueChroma(LIVER_LO + (tn * (LIVER_HI - LIVER_LO)).roundToInt(), LIVER_HUE, LIVER_CHROMA, out)
+                px[i] = argb(alpha, out)
+                continue
+            }
             val t =if (span > 0) (if (k == KIND_PIGMENT) ((y - lo) * 255) / span else 0) else y
             when (coat) {
                 CoatPhenotype.ALBINO -> {
@@ -355,13 +368,14 @@ object Painter {
                     }
                 }
                 CoatPhenotype.RED -> {
-                    if (k == KIND_OUTLINE) continue
+                    // Red and yellow only swap the fur's pigment: the nose (like the eyes) keeps its dark eumelanin.
+                    if (k == KIND_OUTLINE || regions.nose[i]) continue
                     // White fur that is the coat would only turn pastel at its own brightness: cap it to a full red.
                     val ry = if (whiteIsCoat) minOf(y, RED_COAT_MAX_Y) else y
                     fromLumaHueChroma(ry, (hue(r, g, b) * RED_HUE_SPAN) / 1536 + (ry * RED_HUE_LUMA) / 255, maxOf(c, RED_CHROMA_MIN), out)
                 }
                 CoatPhenotype.YELLOW -> {
-                    if (k == KIND_OUTLINE) continue
+                    if (k == KIND_OUTLINE || regions.nose[i]) continue
                     // Pale phaeomelanin: cream to golden, lighter than red.
                     val ly = 120 + (t * 125) / 255
                     fromLumaHueChroma(ly, YELLOW_HUE_BASE + (hue(r, g, b) * YELLOW_HUE_SPAN) / 1536 + (t * 40) / 255, maxOf(c * 2 / 3, 70), out)

@@ -22,6 +22,8 @@ object GeneticsMod : ModInitializer {
 
     lateinit var DNA_SWAB_TEST: DnaSwabItem
         private set
+    lateinit var GENE_WAND: GeneWandItem
+        private set
 
     override fun onInitialize() {
         GeneticsConfig.load()
@@ -33,6 +35,13 @@ object GeneticsMod : ModInitializer {
             DnaSwabItem(Item.Properties().stacksTo(16)),
         )
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register { it.accept(DNA_SWAB_TEST) }
+        // Gene Wand: creative only (no recipe; works only in creative mode or for operators).
+        GENE_WAND = Registry.register(
+            BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(MOD_ID, "gene_wand"),
+            GeneWandItem(Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)),
+        )
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register { it.accept(GENE_WAND) }
+        GeneWandItem.register()
 
         GeneticsNetwork.register()
         registerEvents()

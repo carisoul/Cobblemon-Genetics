@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 48,
+    "description": "Cobblemon Genetics Tools: toggle spawning, clear and spawn wild Pokémon. /function genetics_tools:help"
+  }
+}
