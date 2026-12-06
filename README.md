@@ -12,6 +12,7 @@ Fabric Language Kotlin (bundled with Cobblemon). **Optional:** Patchouli, for th
 Install on **both server and client**. Works with species added by AllTheMons and Mega Showdown.
 
 ## What it does
+Cobblemon picks every Pokémon texture (world, party, summary, PC) in one place, then the mod hooks in there and swaps in a painted copy that's procedurally generated. The painter works out what each pixel is, using the texture and the 3D model, which tells it which body part (bone) each pixel lands on. It's tweaked for specific types of body parts and pixels 
 
 ### Coat color
 
