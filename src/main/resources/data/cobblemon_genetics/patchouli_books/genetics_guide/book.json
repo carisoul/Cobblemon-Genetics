@@ -1,0 +1,9 @@
+{
+  "name": "A Breeder's Guide to Genetics",
+  "subtitle": "Everything a Pokémon passes to its eggs",
+  "landing_text": "Every Pokémon carries two copies of each gene, one from each parent. When two Pokémon breed, each parent passes one of its two copies at random to the egg.$(br2)Some traits show with a single copy (dominant). Others only show when the egg gets two copies (recessive), so they can hide for generations and suddenly appear.$(br2)This book explains every gene, how to test for it, and how to breed for the look you want.",
+  "model": "patchouli:book_green",
+  "book_texture": "patchouli:textures/gui/book_green.png",
+  "show_progress": false,
+  "use_resource_pack": true
+}

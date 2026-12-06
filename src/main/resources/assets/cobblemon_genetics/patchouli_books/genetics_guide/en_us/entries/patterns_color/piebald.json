@@ -1,0 +1,10 @@
+{
+  "name": "Piebald",
+  "category": "cobblemon_genetics:patterns_color",
+  "icon": "minecraft:white_banner",
+  "sortnum": 0,
+  "pages": [
+    { "type": "patchouli:text", "text": "Piebald (KIT) gives white patches. One copy: a few patches. Two copies: mostly white. The patches are different on every Pokémon." },
+    { "type": "patchouli:text", "text": "Piebald shows on every coat, albinos included. About 1 in 100 wild Pokémon has a copy." }
+  ]
+}

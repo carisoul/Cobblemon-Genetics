@@ -1,0 +1,10 @@
+{
+  "name": "Albino",
+  "category": "cobblemon_genetics:coat_color",
+  "icon": "minecraft:white_dye",
+  "sortnum": 1,
+  "pages": [
+    { "type": "patchouli:text", "text": "Two albino copies: no melanin at all. The body turns white, black lines soften to gray, noses turn pink and the eyes turn red." },
+    { "type": "patchouli:text", "text": "Cats, dogs and foxes keep a little pigment in the iris, so their albino eyes are pale blue instead.$(br2)Reptiles, amphibians, fish, birds and insects keep their yellow, orange and red; only the brown and black go." }
+  ]
+}

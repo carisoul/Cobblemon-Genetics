@@ -1,0 +1,117 @@
+plugins {
+    id 'fabric-loom' version '1.11-SNAPSHOT'
+    id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+// Other mods' Fabric jars, kept next to this repo in <modpack>/mod-sources/fabric-libs/ (see README).
+def fabricLibs = file('../fabric-libs')
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main; sourceSet sourceSets.client }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc:fabric-language-kotlin:${project.flk_version}"
+
+    // Cobblemon and Cobbreeding are compiled against, never bundled.
+    modCompileOnly files("${fabricLibs}/${project.cobblemon_jar}")
+    modCompileOnly files("${fabricLibs}/${project.cobbreeding_jar}")
+
+    testImplementation "org.jetbrains.kotlin:kotlin-test-junit5:${kotlin_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test { useJUnitPlatform() }
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+kotlin {
+    jvmToolchain(21)
+    // The pack's Kotlin runtime is the one inside Cobblemon (2.2.x): never call newer standard-library APIs.
+    compilerOptions {
+        apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1
+        languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
+    from('NOTICE') { rename { "${it}_${project.base.archivesName.get()}" } }
+    from('THIRD_PARTY_LICENSES.md')
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// ./gradlew runPackClient
+// Production-style client like the real modpack: the vanilla jar remapped by Fabric Loader to intermediary, and the
+// real Cobblemon / Cobbreeding / dependency jars from the pack's mods folder copied into run-pack/mods. (Loom's dev
+// run cannot load Cobblemon: Fabric Loader does not load jar-in-jar libraries such as Kotlin in dev runs.)
+// ---------------------------------------------------------------------------------------------------------------
+def packMods = file('../../mods')
+def packTestMods = ['fabric-api-0.116.18+1.21.1.jar', 'Cobblemon-fabric-1.8.4+1.21.1.jar', 'Cobbreeding-fabric-2.4.1.jar',
+                    'architectury-13.0.12-fabric.jar', 'cloth-config-15.0.140-fabric.jar']
+
+tasks.register('runPackClient', JavaExec) {
+    group = 'verification'
+    description = 'Runs a production-style client with Cobblemon, Cobbreeding and this mod.'
+    dependsOn tasks.named('remapJar')
+
+    def runDir = file('run-pack')
+    def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${project.minecraft_version}/minecraft-client.jar")
+    def single = { String notation ->
+        configurations.detachedConfiguration(dependencies.create(notation)).tap { transitive = false }
+    }
+
+    classpath = files(single("net.fabricmc:fabric-loader:${project.loader_version}"),
+            single("net.fabricmc:intermediary:${project.minecraft_version}:v2"),
+            configurations.loaderLibraries, configurations.minecraftRuntimeLibraries, clientJar)
+    mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+    workingDir = runDir
+    jvmArgs '-Xmx4G'
+    systemProperty 'fabric.gameJarPath', clientJar.absolutePath
+    args '--version', project.minecraft_version, '--accessToken', '0', '--username', 'GeneticsTest',
+            '--assetIndex', "${project.minecraft_version}-17",
+            '--assetsDir', new File(gradle.gradleUserHomeDir, 'caches/fabric-loom/assets').absolutePath,
+            '--gameDir', runDir.absolutePath, '--width', '1280', '--height', '720'
+    // ./gradlew runPackClient -PquickPlay="New World" loads straight into that singleplayer world.
+    if (project.hasProperty('quickPlay')) args '--quickPlaySingleplayer', project.property('quickPlay')
+
+    doFirst {
+        runDir.mkdirs()
+        def modsDir = new File(runDir, 'mods')
+        project.delete(modsDir)
+        project.copy {
+            from packTestMods.collect { new File(packMods, it) }
+            from tasks.named('remapJar').flatMap { it.archiveFile }
+            into modsDir
+        }
+    }
+}

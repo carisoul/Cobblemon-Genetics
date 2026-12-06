@@ -1,0 +1,9 @@
+{
+  "name": "Blue Eyes",
+  "category": "cobblemon_genetics:patterns_color",
+  "icon": "minecraft:ender_eye",
+  "sortnum": 4,
+  "pages": [
+    { "type": "patchouli:text", "text": "Two blue-eye copies give blue eyes on any coat, albinos included. About 1 in 100 wild Pokémon has them." }
+  ]
+}

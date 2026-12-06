@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "cobblemon_genetics:item/dna_swab_test" }
+}

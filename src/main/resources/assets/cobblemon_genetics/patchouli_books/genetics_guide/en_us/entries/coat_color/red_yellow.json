@@ -1,0 +1,10 @@
+{
+  "name": "Red and Yellow",
+  "category": "cobblemon_genetics:coat_color",
+  "icon": "minecraft:red_dye",
+  "sortnum": 2,
+  "pages": [
+    { "type": "patchouli:text", "text": "Two red copies: the coat is made of red pigment only, from rusty orange to deep red. Red hides black." },
+    { "type": "patchouli:text", "text": "A red Pokémon with two yellow copies turns yellow instead: cream to gold, lighter than red." }
+  ]
+}

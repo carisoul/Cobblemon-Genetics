@@ -1,0 +1,10 @@
+{
+  "name": "Hue Drift",
+  "category": "cobblemon_genetics:patterns_color",
+  "icon": "minecraft:purple_dye",
+  "sortnum": 3,
+  "pages": [
+    { "type": "patchouli:text", "text": "Two rare recessive genes turn a blue, green or purple Pokémon's body 60° around the color wheel:$(li)Indigo drift (IND): green to blue, blue to purple, purple to magenta.$(li)Verdant drift (VRD): purple to blue, blue to teal, green to lime." },
+    { "type": "patchouli:text", "text": "Each shows with two copies, in about 1 in 100 wild Pokémon. A Pokémon with both cancels out and looks normal.$(br2)Hue drift only shows on a normal coat, and only on blue, green and purple species." }
+  ]
+}

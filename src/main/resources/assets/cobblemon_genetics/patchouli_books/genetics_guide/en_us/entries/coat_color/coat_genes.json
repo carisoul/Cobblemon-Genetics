@@ -1,0 +1,10 @@
+{
+  "name": "The Five Coat Genes",
+  "category": "cobblemon_genetics:coat_color",
+  "icon": "minecraft:black_dye",
+  "sortnum": 0,
+  "pages": [
+    { "type": "patchouli:text", "text": "Coat color comes from melanin, as in real animals. Five recessive genes decide it, and some hide others:$(li)Albino (TYR) hides every other coat gene.$(li)Red (MC1R) hides brown and black.$(li)Yellow (intensity) only works on red.$(li)Brown (TYRP1) hides black.$(li)Black (ASIP)." },
+    { "type": "patchouli:text", "text": "Each base coat (albino, red, brown, black) is very rare in the wild, about 1 in 20,000.$(br2)Yellow is common as a hidden copy, but only shows on a red Pokémon." }
+  ]
+}

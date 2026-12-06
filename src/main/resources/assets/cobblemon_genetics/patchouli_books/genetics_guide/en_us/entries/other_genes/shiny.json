@@ -1,0 +1,10 @@
+{
+  "name": "Shiny",
+  "category": "cobblemon_genetics:other_genes",
+  "icon": "minecraft:glowstone_dust",
+  "sortnum": 0,
+  "pages": [
+    { "type": "patchouli:text", "text": "Shininess is a recessive gene. A shiny Pokémon has two copies; a normal-looking one may carry one. Two carriers give about 1 shiny egg in 4." },
+    { "type": "patchouli:text", "text": "Shiny works alongside coat color: a shiny albino is a pale version of the shiny colors." }
+  ]
+}

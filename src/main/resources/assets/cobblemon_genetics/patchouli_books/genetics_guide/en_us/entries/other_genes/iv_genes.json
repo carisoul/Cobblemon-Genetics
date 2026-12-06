@@ -1,0 +1,11 @@
+{
+  "name": "IV Genes",
+  "category": "cobblemon_genetics:other_genes",
+  "icon": "minecraft:experience_bottle",
+  "sortnum": 1,
+  "flag": "cobblemon_genetics:iv_genes",
+  "pages": [
+    { "type": "patchouli:text", "text": "Each stat's IV comes from ten gene copies. Every \"+\" copy adds about 3: from 0 copies (IV 0) to all ten (IV 31), so IVs take 11 values." },
+    { "type": "patchouli:text", "text": "Copies are inherited one by one, so two high-IV parents usually give high-IV eggs, and selecting the best each generation raises a line's IVs over time." }
+  ]
+}

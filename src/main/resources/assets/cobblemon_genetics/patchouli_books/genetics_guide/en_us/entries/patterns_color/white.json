@@ -1,0 +1,10 @@
+{
+  "name": "White",
+  "category": "cobblemon_genetics:patterns_color",
+  "icon": "minecraft:bone_meal",
+  "sortnum": 1,
+  "pages": [
+    { "type": "patchouli:text", "text": "Four genes decide how much of a Pokémon's pale areas turn white. Each copy adds a little: the Genes tab shows the total, 0 to 8." },
+    { "type": "patchouli:text", "text": "These genes add up, so breeding the whitest Pokémon together gives whiter and whiter lines." }
+  ]
+}

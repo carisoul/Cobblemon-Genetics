@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "cobblemon:quick_powder" },
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:stick" }
+  ],
+  "result": { "id": "cobblemon_genetics:dna_swab_test", "count": 1 }
+}

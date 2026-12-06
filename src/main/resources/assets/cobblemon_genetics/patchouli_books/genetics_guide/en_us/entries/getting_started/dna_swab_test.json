@@ -1,0 +1,10 @@
+{
+  "name": "DNA Swab Test",
+  "category": "cobblemon_genetics:getting_started",
+  "icon": "cobblemon_genetics:dna_swab_test",
+  "sortnum": 2,
+  "pages": [
+    { "type": "patchouli:crafting", "recipe": "cobblemon_genetics:dna_swab_test", "text": "Quick Powder, Paper and a Stick, in any order." },
+    { "type": "patchouli:text", "text": "Use it on one of your Pokémon to reveal all its genes. The result is permanent and stays with the Pokémon, even when it's traded.$(br2)Each test is used up. Eggs can't be tested." }
+  ]
+}

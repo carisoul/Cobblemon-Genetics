@@ -1,0 +1,10 @@
+{
+  "name": "Who Shows Color Genes",
+  "category": "cobblemon_genetics:other_genes",
+  "icon": "minecraft:name_tag",
+  "sortnum": 4,
+  "flag": "cobblemon_genetics:color_needs_breeding",
+  "pages": [
+    { "type": "patchouli:text", "text": "Only Pokémon that can breed show color genes. Legendaries, Mythicals and others in the Undiscovered egg group look as normal. Babies that grow into breeders (Pichu, Togepi, Riolu) do show them." }
+  ]
+}

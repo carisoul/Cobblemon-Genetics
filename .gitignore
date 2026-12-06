@@ -1,0 +1,10 @@
+build/
+.gradle/
+run/
+run-pack/
+out/
+*.log
+.idea/
+*.iml
+.vscode/
+.kotlin/

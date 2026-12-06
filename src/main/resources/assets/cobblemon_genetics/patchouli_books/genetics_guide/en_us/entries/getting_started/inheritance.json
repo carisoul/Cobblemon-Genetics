@@ -1,0 +1,12 @@
+{
+  "name": "How Inheritance Works",
+  "category": "cobblemon_genetics:getting_started",
+  "icon": "minecraft:egg",
+  "sortnum": 0,
+  "pages": [
+    { "type": "patchouli:text", "text": "Each gene has two copies. A parent passes one of its two, chosen at random, so every egg is a new shuffle of both parents." },
+    { "type": "patchouli:text", "text": "A $(l)recessive$() trait needs two copies to show. A Pokémon with one copy looks normal but is a $(l)carrier$(): bred to another carrier, about 1 in 4 of their eggs will show the trait." },
+    { "type": "patchouli:text", "text": "Breeding a carrier to a Pokémon that shows the trait gives about half showing eggs. Two Pokémon that both show a recessive trait always pass it on: every egg shows it." },
+    { "type": "patchouli:text", "text": "The baby is the mother's or the father's species, 50/50. Its ability, Poké Ball and egg moves come from the parent whose species it is." }
+  ]
+}

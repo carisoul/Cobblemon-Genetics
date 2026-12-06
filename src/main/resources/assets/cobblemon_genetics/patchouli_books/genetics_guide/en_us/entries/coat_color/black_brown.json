@@ -1,0 +1,11 @@
+{
+  "name": "Black and Brown",
+  "category": "cobblemon_genetics:coat_color",
+  "icon": "minecraft:brown_dye",
+  "sortnum": 3,
+  "pages": [
+    { "type": "patchouli:text", "text": "Two black copies: a dark coat with a cool blue sheen. Stripes and spots fade into the black, the way they do on real black animals." },
+    { "type": "patchouli:text", "text": "Two brown copies: a chocolate brown coat. Brown doesn't need black, but it hides it: a Pokémon with two copies of each is brown." },
+    { "type": "patchouli:text", "title": "Sunbleach", "text": "Black and brown coats fade in the sun. A Pokémon left out of its ball under open sky slowly turns a warmer brown-black, over about three in-game days. Kept in its ball or the PC, it darkens again.$(br2)Sunbleach isn't genetic and is never passed on." }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "The Genes Tab",
+  "category": "cobblemon_genetics:getting_started",
+  "icon": "minecraft:spyglass",
+  "sortnum": 1,
+  "pages": [
+    { "type": "patchouli:text", "text": "Every Pokémon's summary has a Genes tab. Before testing, it only lists what you can see: coat, piebald, white, shiny, blue eyes, hue drift and color." },
+    { "type": "patchouli:text", "text": "Hidden copies (carriers) don't show until the Pokémon is DNA tested. After a test, the tab lists every gene and how many copies (0/2, 1/2, 2/2) it carries." }
+  ]
+}

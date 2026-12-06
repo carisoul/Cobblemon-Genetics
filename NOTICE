@@ -1,0 +1,14 @@
+Cobblemon Genetics
+Copyright 2026 carisoul
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes genetics rules and colour maths ported from "Pokémon Emerald: Real Genetics"
+by Ivan Kuria (https://github.com/IvanKuria/pokeemerald-real-genetics), used under the
+MIT License. See THIRD_PARTY_LICENSES.md.
+
+Official downloads: Modrinth and CurseForge pages linked from
+https://github.com/carisoul/Cobblemon-Genetics. Copies from anywhere else are not from the author.
+
+AI disclosure: the code was written with AI assistance (Claude by Anthropic) under the
+author's direction; all features were specified, reviewed and tested by the author.
