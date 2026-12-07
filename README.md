@@ -69,4 +69,4 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 ## AI disclosure
 
-Cobblemon Genetics was designed and directed by carisoul. Its code was written with AI assistance (Claude by Anthropic), and every feature was specified, reviewed and tested by the author. No AI-generated images are used: the mod's own code recolors Cobblemon's existing textures in-game, pixel by pixel, following fixed rules for each gene. Mod-specific items and icons are hand-drawn by the author.
+Cobblemon Genetics was designed and directed by carisoul. Its code was written with AI assistance (Claude by Anthropic), and every feature was specified, reviewed and tested by the author. No AI-generated images are used: the mod's own code recolors Cobblemon's existing textures in-game, pixel by pixel, following fixed rules for each gene. Any mod-specific items and icons are hand-drawn by the author or use already existing vanilla or Cobblemon assets.
