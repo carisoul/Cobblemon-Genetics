@@ -5,8 +5,7 @@ Have you ever felt that your Pokemon just aren't…unique enough? Do you love ge
 **Requires:** Cobblemon 1.8.4+, [Cobbreeding](https://modrinth.com/mod/cobbreeding) 2.4.x, Fabric API and Fabric Language Kotlin (bundled with Cobblemon). **Optional:** Patchouli, for the guide book. Install on **both server and client**. Works with species added by AllTheMons and Mega Showdown.
 
 ## What it does
-Cobblemon picks every Pokémon texture (world, party, summary, PC) in one place, then the mod hooks in there and swaps in a painted copy that's procedurally generated. The painter works out what each pixel is, using the texture and the 3D model, which tells it which body part (bone) each pixel lands on. It's tweaked for specific types of body parts and pixels, and each gene is programmed to change the coat in specific ways. Genes also interact with each other, such as shiny and albinism.
-
+Cobblemon looks up every Pokémon's texture in one place, whether the Pokémon is in the world, your party, the summary screen or the PC. Cobblemon Genetics hooks into that spot. Instead of the normal texture, it hands Cobblemon a recolored copy painted to match that Pokémon's genes. To paint it, the mod first works out what every pixel is: fur, white fur, an outline, an eye, a nose, or a part that shouldn't change, like a flame or a gem. It reads this from the texture together with the 3D model, which shows which body part each pixel sits on (head, ear, tail and so on). Each gene then changes the coat in its own way. A brown coat recolors the fur, piebald adds white patches, blue eyes recolors only the eyes. Genes also combine in nearly unlimited combinations: an albino can still be shiny, and a red coat with two brown copies gets a liver nose.
 ### Coat color
 
 Five recessive melanin genes, as in real animals: 
