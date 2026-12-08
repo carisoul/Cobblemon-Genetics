@@ -37,7 +37,7 @@ Albino, red, brown and black are each about 1 in 20,000 in the wild. Colorful Po
 *   **IVs from genes** (config): each stat comes from ten gene copies, so IVs take 11 values (0, 3, 6 … 31). High-IV parents give high-IV eggs, and lines improve over generations.
 *   **Either parent's species:** the baby is the mother's or the father's species, 50/50 (config).
 *   **Ditto makes clones** (config): a Ditto egg is a genetic copy of its other parent.
-*   **Inbreeding penalty** (config, off by default): eggs with two copies of the same broken gene never hatch, so inbreeding has a cost.
+*   **Inbreeding penalty** (config, off by default): eggs with two copies of the same broken gene never hatch, so inbreeding has a cost. About 4 in 10 wild Pokémon carry at least one hidden "broken gene". One copy does nothing but an egg that gets the same broken gene from both parents never hatches. There are 2,000 possible broken genes, so unrelated Pokémon almost never share one, while siblings or a parent and child often inherited the same ones and lose a real share of their eggs..
 
 ### Tools
 
