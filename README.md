@@ -44,9 +44,7 @@ Albino, red, brown and black are each about 1 in 20,000 in the wild. Colorful Po
 *   **DNA Swab Test** (Quick Powder + Paper + Stick, shapeless): use it on a Pokémon to reveal all its genes in the new **Genes** tab of the summary screen. Without a test, the tab shows visible traits only.
 *   **A Breeder's Guide to Genetics** (Book + Quick Powder, shapeless; needs Patchouli): an in-game book explaining every gene. Entries for options you've turned off are hidden.
 
-Non-living Pokémon (Magnemite, Porygon, Golett, Klink …) don't express color genes, and Legendaries and others that can't breed look as normal; both are configurable.
-
-All recolored textures are generated in the game from the textures Cobblemon and add-ons already provide. The mod ships no Pokémon art.
+Non-living Pokémon (Magnemite, Porygon, Golett, Klink …) don't express color genes, and Legendaries and others that can't breed look as normal; both are configurable. You can make the mod apply to legendaries by changing **colourGenesNeedBreeding: false** to true.
 
 ## Config
 
